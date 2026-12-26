@@ -25,6 +25,6 @@ export class ForgotComponent {
     if (this.form.invalid) return;
     this.loading = true; this.message = null; this.error = null;
     const email = this.form.value.email;
-    this.auth.forgot(email).subscribe({ next: () => { this.loading = false; this.message = 'Kiểm tra email để đặt lại mật khẩu.'; }, error: (e: any) => { this.loading = false; this.error = 'Yêu cầu thất bại'; } });
+    this.auth.forgot(email).subscribe({ next: () => { this.loading = false; this.message = 'Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu.'; }, error: (e: any) => { this.loading = false; this.error = 'Yêu cầu thất bại'; } });
   }
 }

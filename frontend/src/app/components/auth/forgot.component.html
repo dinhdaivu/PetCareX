@@ -1,6 +1,6 @@
 <div class="auth-bg">
   <div class="auth-card">
-    <h2>Qu�n m?t kh?u</h2>
+    <h2>Quên mật khẩu</h2>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label>
         Email
@@ -10,9 +10,9 @@
       <div class="actions">
         <button class="btn primary" type="submit" [disabled]="loading">
           <span *ngIf="loading" class="spinner"></span>
-          {{ loading ? "�ang g?i..." : "G?i y�u c?u" }}
+          {{ loading ? "Đang gửi..." : "Gửi yêu cầu" }}
         </button>
-        <a routerLink="/auth/login" class="btn ghost">Quay l?i</a>
+        <a routerLink="/auth/login" class="btn ghost">Quay lại</a>
       </div>
 
       <div class="message" *ngIf="message">{{ message }}</div>

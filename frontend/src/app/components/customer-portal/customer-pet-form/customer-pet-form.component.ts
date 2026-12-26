@@ -31,7 +31,7 @@ export class CustomerPetFormComponent implements OnInit {
         private route: ActivatedRoute
     ) {
         this.petForm = this.fb.group({
-            TenThuCung: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(100)]],
+            TenThuCung: ['', [Validators.required, Validators.maxLength(20)]],
             MaLoaiThuCung: ['', [Validators.required]],
             MaChungLoai: ['', [Validators.required]],
             GioiTinh: ['Đực', [Validators.required]],
@@ -146,6 +146,7 @@ export class CustomerPetFormComponent implements OnInit {
         if (!control || !control.touched || !control.errors) return '';
 
         if (control.errors['required']) return 'Trường này là bắt buộc.';
+        if (control.errors['maxlength']) return `Tối đa ${control.errors['maxlength'].requiredLength} ký tự.`;
         return '';
     }
 

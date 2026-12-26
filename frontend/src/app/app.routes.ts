@@ -8,6 +8,7 @@ import { LoginComponent } from './components/auth/login.component';
 import { RegisterComponent } from './components/auth/register.component';
 import { ProfileComponent } from './components/auth/profile.component';
 import { ForgotComponent } from './components/auth/forgot.component';
+import { ResetComponent } from './components/auth/reset.component';
 import { EmployeeListComponent } from './components/employee-list/employee-list.component';
 import { EmployeeFormComponent } from './components/employee-form/employee-form.component';
 import { EmployeeSalaryComponent } from './components/employee-salary/employee-salary.component';
@@ -95,6 +96,7 @@ export const routes: Routes = [
   { path: 'auth/login', component: LoginComponent },
   { path: 'auth/register', component: RegisterComponent },
   { path: 'auth/forgot', component: ForgotComponent },
+  { path: 'auth/reset', component: ResetComponent },
   { path: 'auth/profile', component: ProfileComponent, canActivate: [AuthGuard] },
   { path: 'auth', redirectTo: '/auth/login', pathMatch: 'full' }
 ];
