@@ -1,6 +1,7 @@
 import { Controller, Get, Post, Delete, Body, Param, Query, UseGuards, Req } from '@nestjs/common';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CustomerPortalService } from './customer-portal.service';
+import { CreateCustomerPetDto } from './dto/create-customer-pet.dto';
 
 @Controller('api/customer')
 @UseGuards(JwtAuthGuard)
@@ -276,16 +277,8 @@ export class CustomerPortalController {
     @Post('pets')
     async createPet(
         @Req() req: any,
-        @Body() dto: {
-            tenThuCung: string;
-            maChungLoai: string;
-            gioiTinh: string;
-            canNang: number;
-            mauSac: string;
-            ngaySinh?: string;
-        },
+        @Body() dto: CreateCustomerPetDto,
     ) {
-        console.log('User object:', JSON.stringify(req.user, null, 2));
         let maKhachHang = req.user?.ma_khach_hang;
 
         // If user doesn't have a customer record, create one automatically

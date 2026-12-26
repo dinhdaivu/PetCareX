@@ -19,6 +19,7 @@ import { ChiNhanh } from '../../entities/chi-nhanh.entity';
 import { CungCapDichVu } from '../../entities/cung-cap-dich-vu.entity';
 import { DichVuYTe } from '../../entities/dich-vu-y-te.entity';
 import { DanhGiaMuaHang } from '../../entities/danh-gia-mua-hang.entity';
+import { CreateCustomerPetDto } from './dto/create-customer-pet.dto';
 
 @Injectable()
 export class CustomerPortalService {
@@ -540,14 +541,7 @@ export class CustomerPortalService {
         });
     }
 
-    async createPet(maKhachHang: number, dto: {
-        tenThuCung: string;
-        maChungLoai: string;
-        gioiTinh: string;
-        canNang: number;
-        mauSac: string;
-        ngaySinh?: string;
-    }) {
+    async createPet(maKhachHang: number, dto: CreateCustomerPetDto) {
         const pet = this.petRepo.create({
             MaKhachHang: maKhachHang,
             TenThuCung: dto.tenThuCung,
@@ -555,7 +549,7 @@ export class CustomerPortalService {
             GioiTinh: dto.gioiTinh,
             CanNang: dto.canNang,
             MauSac: dto.mauSac,
-            NgaySinhThuCung: dto.ngaySinh ? new Date(dto.ngaySinh) : new Date(),
+            NgaySinhThuCung: dto.ngaySinh ? new Date(dto.ngaySinh) : undefined,
         });
 
         const savedPet = await this.petRepo.save(pet);
