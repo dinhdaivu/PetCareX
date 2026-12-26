@@ -1,7 +1,9 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards } from '@nestjs/common';
+import { StaffOnly } from '../../../common/decorators/roles.decorator';
 import { EmployeeService } from '../services/employee.service';
 import { CreateEmployeeDto, UpdateEmployeeDto } from '../dto/employee.dto';
 
+@StaffOnly()
 @Controller('branch/employees')
 export class EmployeeController {
   constructor(private employeeService: EmployeeService) {}

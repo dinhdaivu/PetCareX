@@ -1,6 +1,8 @@
 import { Controller, Get, Post, Body, Query, Param } from '@nestjs/common';
+import { StaffOnly } from '../../../common/decorators/roles.decorator';
 import { RevenueService } from '../services/revenue.service';
 
+@StaffOnly()
 @Controller('branch/revenue')
 export class RevenueController {
   constructor(private revenueService: RevenueService) {}

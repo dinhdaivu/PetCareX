@@ -32,46 +32,46 @@ import { CustomerHistoryComponent } from './components/customer-portal/customer-
 import { CustomerPetsComponent } from './components/customer-portal/customer-pets/customer-pets.component';
 import { CustomerPetFormComponent } from './components/customer-portal/customer-pet-form/customer-pet-form.component';
 import { CustomerProductDetailComponent } from './components/customer-portal/customer-product-detail/customer-product-detail.component';
-import { AuthGuard } from './services/auth.guard';
+import { AuthGuard, StaffGuard } from './services/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/customers', pathMatch: 'full' },
-  { path: 'customers', component: CustomerListComponent, canActivate: [AuthGuard] },
-  { path: 'customers/new', component: CustomerFormComponent, canActivate: [AuthGuard] },
-  { path: 'customers/statistics', component: CustomerStatisticsComponent, canActivate: [AuthGuard] },
-  { path: 'customers/:id', component: CustomerFormComponent, canActivate: [AuthGuard] },
-  { path: 'customers/:id/edit', component: CustomerFormComponent, canActivate: [AuthGuard] },
-  { path: 'pets', component: PetListComponent, canActivate: [AuthGuard] }, // General pet list (all pets)
-  { path: 'customers/:id/pets', component: PetListComponent, canActivate: [AuthGuard] },
-  { path: 'customers/:id/pets/new', component: PetFormComponent, canActivate: [AuthGuard] },
-  { path: 'customers/:id/pets/:petId/edit', component: PetFormComponent, canActivate: [AuthGuard] },
+  { path: 'customers', component: CustomerListComponent, canActivate: [StaffGuard] },
+  { path: 'customers/new', component: CustomerFormComponent, canActivate: [StaffGuard] },
+  { path: 'customers/statistics', component: CustomerStatisticsComponent, canActivate: [StaffGuard] },
+  { path: 'customers/:id', component: CustomerFormComponent, canActivate: [StaffGuard] },
+  { path: 'customers/:id/edit', component: CustomerFormComponent, canActivate: [StaffGuard] },
+  { path: 'pets', component: PetListComponent, canActivate: [StaffGuard] }, // General pet list (all pets)
+  { path: 'customers/:id/pets', component: PetListComponent, canActivate: [StaffGuard] },
+  { path: 'customers/:id/pets/new', component: PetFormComponent, canActivate: [StaffGuard] },
+  { path: 'customers/:id/pets/:petId/edit', component: PetFormComponent, canActivate: [StaffGuard] },
   // Consolidated employee management - single unified endpoint
-  { path: 'admin/staff', component: EmployeeListComponent, canActivate: [AuthGuard] }, // Legacy support
-  { path: 'admin/staff/new', component: EmployeeFormComponent, canActivate: [AuthGuard] }, // Legacy support
-  { path: 'admin/staff/salary', component: EmployeeSalaryComponent, canActivate: [AuthGuard] }, // Legacy support
-  { path: 'admin/staff/:id/edit', component: EmployeeFormComponent, canActivate: [AuthGuard] }, // Legacy support
+  { path: 'admin/staff', component: EmployeeListComponent, canActivate: [StaffGuard] }, // Legacy support
+  { path: 'admin/staff/new', component: EmployeeFormComponent, canActivate: [StaffGuard] }, // Legacy support
+  { path: 'admin/staff/salary', component: EmployeeSalaryComponent, canActivate: [StaffGuard] }, // Legacy support
+  { path: 'admin/staff/:id/edit', component: EmployeeFormComponent, canActivate: [StaffGuard] }, // Legacy support
   // New unified routes (recommended)
-  { path: 'employees', component: EmployeeListComponent, canActivate: [AuthGuard] },
-  { path: 'employees/new', component: EmployeeFormComponent, canActivate: [AuthGuard] },
-  { path: 'employees/salary', component: EmployeeSalaryComponent, canActivate: [AuthGuard] },
-  { path: 'employees/:id/edit', component: EmployeeFormComponent, canActivate: [AuthGuard] },
+  { path: 'employees', component: EmployeeListComponent, canActivate: [StaffGuard] },
+  { path: 'employees/new', component: EmployeeFormComponent, canActivate: [StaffGuard] },
+  { path: 'employees/salary', component: EmployeeSalaryComponent, canActivate: [StaffGuard] },
+  { path: 'employees/:id/edit', component: EmployeeFormComponent, canActivate: [StaffGuard] },
   // Branch Management Routes
-  { path: 'branch/service-offerings', component: ServiceOfferingComponent, canActivate: [AuthGuard] },
-  { path: 'branch/revenue-reports', component: RevenueReportComponent, canActivate: [AuthGuard] },
-  { path: 'branch/inventory', component: InventoryManagementComponent, canActivate: [AuthGuard] },
+  { path: 'branch/service-offerings', component: ServiceOfferingComponent, canActivate: [StaffGuard] },
+  { path: 'branch/revenue-reports', component: RevenueReportComponent, canActivate: [StaffGuard] },
+  { path: 'branch/inventory', component: InventoryManagementComponent, canActivate: [StaffGuard] },
   // Admin Invoice Management
-  { path: 'admin/invoices', component: InvoiceManagementComponent, canActivate: [AuthGuard] },
+  { path: 'admin/invoices', component: InvoiceManagementComponent, canActivate: [StaffGuard] },
   // Doctor Routes
-  { path: 'doctor/examinations/search', component: PetExaminationSearchComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/examination-history/:maThuCung', component: ExaminationHistoryComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/examinations/new', component: CreateExaminationComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/examinations/new/:maThuCung', component: CreateExaminationComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/medicines/search', component: MedicineSearchComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/prescriptions/new', component: CreatePrescriptionComponent, canActivate: [AuthGuard] },
-  { path: 'doctor/prescriptions/new/:maThuCung', component: CreatePrescriptionComponent, canActivate: [AuthGuard] },
+  { path: 'doctor/examinations/search', component: PetExaminationSearchComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/examination-history/:maThuCung', component: ExaminationHistoryComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/examinations/new', component: CreateExaminationComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/examinations/new/:maThuCung', component: CreateExaminationComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/medicines/search', component: MedicineSearchComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/prescriptions/new', component: CreatePrescriptionComponent, canActivate: [StaffGuard] },
+  { path: 'doctor/prescriptions/new/:maThuCung', component: CreatePrescriptionComponent, canActivate: [StaffGuard] },
   // Appointments
-  { path: 'appointments', component: AppointmentsComponent, canActivate: [AuthGuard] },
-  { path: 'admin/analytics', component: AnalyticsDashboardComponent, canActivate: [AuthGuard] },
+  { path: 'appointments', component: AppointmentsComponent, canActivate: [StaffGuard] },
+  { path: 'admin/analytics', component: AnalyticsDashboardComponent, canActivate: [StaffGuard] },
 
   // ========== CUSTOMER PORTAL ==========
   {

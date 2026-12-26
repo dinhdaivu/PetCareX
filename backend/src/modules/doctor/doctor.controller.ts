@@ -11,6 +11,7 @@ import {
   Request,
   ParseIntPipe,
 } from '@nestjs/common';
+import { StaffOnly } from '../../common/decorators/roles.decorator';
 import { DoctorService } from './doctor.service';
 import { SearchPetExaminationDto } from './dto/search-pet-examination.dto';
 import { CreateExaminationDto } from './dto/create-examination.dto';
@@ -18,6 +19,7 @@ import { CreatePrescriptionDto } from './dto/create-prescription.dto';
 import { SearchMedicineDto } from './dto/search-medicine.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 
+@StaffOnly()
 @Controller('doctor')
 @UseGuards(JwtAuthGuard)
 export class DoctorController {

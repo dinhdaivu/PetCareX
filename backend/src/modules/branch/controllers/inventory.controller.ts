@@ -1,10 +1,12 @@
 import { Controller, Get, Post, Put, Body, Param, Query } from '@nestjs/common';
+import { StaffOnly } from '../../../common/decorators/roles.decorator';
 import { InventoryService } from '../services/inventory.service';
 import { CreateInventoryImportDto, CreateInventoryExportDto } from '../dto/inventory.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ChiNhanh } from '../../../entities/chi-nhanh.entity';
 
+@StaffOnly()
 @Controller('branch/inventory')
 export class InventoryController {
   constructor(
