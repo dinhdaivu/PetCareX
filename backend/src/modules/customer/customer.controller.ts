@@ -12,6 +12,7 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { StaffOnly } from '../../common/decorators/roles.decorator';
 import { CustomerService } from './customer.service';
 import { CreateKhachHangDto } from './dto/create-khach-hang.dto';
 import { UpdateKhachHangDto } from './dto/update-khach-hang.dto';
@@ -19,6 +20,7 @@ import { CreateThuCungDto } from './dto/create-thu-cung.dto';
 import { UpdateThuCungDto } from './dto/update-thu-cung.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 
+@StaffOnly()
 @Controller('customer')
 @UseGuards(JwtAuthGuard)
 export class CustomerController {

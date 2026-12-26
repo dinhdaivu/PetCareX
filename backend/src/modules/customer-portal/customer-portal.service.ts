@@ -489,7 +489,12 @@ export class CustomerPortalService {
         };
     }
 
-    async cancelAppointment(maLichHen: number, maKhachHang: number) {
+    async cancelAppointment(maLichHen: number, maKhachHang?: number) {
+        // TypeORM ignores an empty condition, which would match any customer
+        if (!maKhachHang) {
+            throw new NotFoundException('Appointment not found');
+        }
+
         const appointment = await this.appointmentRepo.findOne({
             where: { MaLichHen: maLichHen, MaKhachHang: maKhachHang },
         });
@@ -560,8 +565,11 @@ export class CustomerPortalService {
         };
     }
 
-    async getPetHistory(maThuCung: number, maKhachHang: number) {
-        console.log('getPetHistory called with:', { maThuCung, maKhachHang });
+    async getPetHistory(maThuCung: number, maKhachHang?: number) {
+        // TypeORM ignores an empty condition, which would match any customer
+        if (!maKhachHang) {
+            throw new NotFoundException('Pet not found');
+        }
 
         // Verify pet belongs to customer
         const pet = await this.petRepo.findOne({

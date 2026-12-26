@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpCode } from '@nestjs/common';
+import { StaffOnly } from '../../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { CustomerService } from '../services/customer.service';
 import { CreateCustomerDto, UpdateCustomerDto, CustomerResponseDto, CustomerStatisticsDto, InactiveCustomerDto } from '../dto/customer.dto';
 
+@StaffOnly()
 @Controller('api/customers')
 @UseGuards(JwtAuthGuard)
 export class CustomerController {

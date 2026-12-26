@@ -182,8 +182,8 @@ export class CustomerPortalController {
         }
 
         return this.customerService.bookAppointment({
-            maKhachHang,
             ...dto,
+            maKhachHang, // last, so the request body can't replace it
         });
     }
 

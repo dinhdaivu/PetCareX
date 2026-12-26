@@ -1,7 +1,9 @@
 import { Controller, Get, Post, Patch, Delete, Body, Param, Query, UseGuards, ParseIntPipe } from '@nestjs/common';
+import { StaffOnly } from '../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { AppointmentService } from './appointment.service';
 
+@StaffOnly()
 @Controller('api/appointments')
 @UseGuards(JwtAuthGuard)
 export class AppointmentController {

@@ -1,8 +1,10 @@
 import { Controller, Get, Post, Put, Delete, Body, Param, Query, UseGuards, HttpStatus, HttpCode, BadRequestException } from '@nestjs/common';
+import { StaffOnly } from '../../../common/decorators/roles.decorator';
 import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
 import { PetService } from '../services/pet.service';
 import { CreatePetDto, UpdatePetDto, PetResponseDto } from '../dto/pet.dto';
 
+@StaffOnly()
 @Controller('api/pets')
 @UseGuards(JwtAuthGuard)
 export class PetController {
