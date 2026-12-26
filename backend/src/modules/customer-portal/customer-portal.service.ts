@@ -1,3 +1,4 @@
+import { calendarDate } from '../../common/calendar-date';
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, In, ILike } from 'typeorm';
@@ -233,7 +234,7 @@ export class CustomerPortalService {
 
     async getDoctors() {
         const doctors = await this.doctorRepo.find({
-            where: { LoaiNhanVien: 'BacSi' }
+            where: { LoaiNhanVien: In(['BacSi', 'Bác sĩ']) }
         });
 
         return doctors.map((d) => ({
@@ -252,14 +253,13 @@ export class CustomerPortalService {
             .leftJoinAndSelect('lich.ChiNhanh', 'cn')
             .where('lich.MaBacSi = :maBacSi', { maBacSi });
 
-        const targetDate = date || new Date().toISOString().split('T')[0];
+        const targetDate = date || calendarDate(new Date());
 
         if (date) {
             scheduleQuery.andWhere('lich.Ngay = :date', { date });
         } else {
             // Get next 7 days by default
-            const today = new Date().toISOString().split('T')[0];
-            scheduleQuery.andWhere('lich.Ngay >= :today', { today });
+            scheduleQuery.andWhere('lich.Ngay >= :today', { today: targetDate });
         }
 
         scheduleQuery.orderBy('lich.Ngay', 'ASC');
@@ -279,8 +279,7 @@ export class CustomerPortalService {
         if (date) {
             appointmentQuery.andWhere('apt.NgayHen = :date', { date });
         } else {
-            const today = new Date().toISOString().split('T')[0];
-            appointmentQuery.andWhere('apt.NgayHen >= :today', { today });
+            appointmentQuery.andWhere('apt.NgayHen >= :today', { today: targetDate });
         }
 
         appointmentQuery.orderBy('apt.NgayHen', 'ASC').addOrderBy('apt.GioBatDau', 'ASC');

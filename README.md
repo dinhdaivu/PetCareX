@@ -1,8 +1,8 @@
 # PetCareX — Pet Care Management System
 
-![Node.js](https://img.shields.io/badge/Node-18.x-informational?logo=node.js&color=3C873A) ![NestJS](https://img.shields.io/badge/NestJS-11.x-E0234E) ![Angular](https://img.shields.io/badge/Angular-19.x-DD0031) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2019-blue)
+![Node.js](https://img.shields.io/badge/Node-22.x-informational?logo=node.js&color=3C873A) ![NestJS](https://img.shields.io/badge/NestJS-11.x-E0234E) ![Angular](https://img.shields.io/badge/Angular-19.x-DD0031) ![SQL Server](https://img.shields.io/badge/SQL%20Server-2019-blue)
 
-PetCareX is a full-stack veterinary clinic management platform that supports multi-branch operations, appointments, medical records, inventory, and sales. This README follows a clean, developer-friendly layout with quick-start steps, features, screenshots, and contribution notes.
+PetCareX is a full-stack veterinary clinic management platform that supports multi-branch operations, appointments, medical records, inventory, and sales.
 
 ---
 
@@ -10,9 +10,9 @@ PetCareX is a full-stack veterinary clinic management platform that supports mul
 
 - [Features](#features)
 - [Tech Stack](#tech-stack)
-- [Screenshots](#screenshots)
 - [Getting Started](#getting-started)
-- [Database & seeds](#database--seeds)
+- [Checks](#checks)
+- [Production frontend](#production-frontend)
 - [Folder structure](#folder-structure)
 - [Contributing](#contributing)
 - [License & Contact](#license--contact)
@@ -50,60 +50,61 @@ Security: bcrypt password hashing, JWT-based auth, input validation and role gua
 
 ---
 
-## Screenshots
-
-Add screenshots into `docs/screenshots/` and reference them here. Example:
-
-![UI Screenshot](docs/screenshots/dashboard.png)
-
-If you want, I can capture and add a set of screenshots from the running app (if accessible).
-
----
-
 ## Getting Started
 
-Prerequisites
-- Node 20+ and npm or yarn
-- Microsoft SQL Server (local or Azure)
+Install Node.js 22 with npm and Microsoft SQL Server. Use a dedicated development database. For a new local instance, run this once in SQL Server Management Studio with an account allowed to create databases.
 
-Clone & run
-
-```bash
-git clone https://github.com/RainyinSaiGon/PetCareX.git
-cd PetCareX
+```sql
+CREATE DATABASE [PetCare_X];
 ```
 
-Backend (development)
+Use a SQL Server login with permission to create tables and constraints in this database. Clone the project and install the backend dependencies.
 
-```bash
-cd backend
-npm install
-cp .env.example .env   # then fill in the database, JWT and (optional) SMTP values
+```sh
+git clone https://github.com/dinhdaivu/PetCareX.git
+cd PetCareX/backend
+npm ci
+```
+
+Copy `.env.example` to `.env` in `backend`. In PowerShell, use `Copy-Item .env.example .env`. On macOS or Linux, use `cp .env.example .env`. Set the database credentials and two distinct random JWT secrets. SMTP is optional in development. Without it, reset links appear in the local server log. Keep that log private.
+
+### Initialize a new development database
+
+```sh
+npm run db:init
+npm run db:seed
 npm run start:dev
 ```
 
-Frontend
+- `db:init` creates tables from the same TypeORM entities as the API. It refuses to run if user tables exist. Skip initialization for an existing database. This command does not migrate older schemas.
+- `db:seed` adds demo branches, employees, products, stock, services, pet types, breeds and member tiers in one transaction. Existing primary keys are skipped. Register an account through the UI to sign in.
+- Both commands require `NODE_ENV=development`. The sample file sets `DATABASE_SYNCHRONIZE=false`. Existing development environments that omit this variable retain automatic synchronization. Set it to false to prevent automatic schema changes on startup.
+- The original SQL scripts under `database/` and the PostgreSQL `db:seed:full` command are separate legacy resources. Skip them for this setup.
 
-```bash
+Start the frontend in a second terminal from the repository root.
+
+```sh
 cd frontend
-npm install
+npm ci
 npm start
 ```
 
-There is a `start.bat` at the repo root for convenient Windows dev startup.
+Open [PetCareX](http://localhost:4200). The development API listens at http://localhost:3000. The calendar uses the local date and time of the browser and API server. Configure both for the clinic's time zone. On Windows, `start.bat` can launch both processes after initial setup.
 
----
+## Checks
 
-## Database & seeds
+| Folder | Command | Coverage |
+| --- | --- | --- |
+| backend | `npm run build` | Compile the NestJS app |
+| backend | `npm test -- --runInBand` | Unit tests |
+| backend | `npm run test:db` | Offline schema generation, setup safeguards and demo data |
+| backend | `npm run test:e2e` | API smoke test requiring a configured SQL Server |
+| frontend | `npm test -- --watch=false --browsers=ChromeHeadless` | Browser tests requiring Chrome or Chromium |
+| frontend | `npm run build` | Production build |
 
-From the `backend/` folder:
+## Production frontend
 
-```bash
-npm run db:init      # run DB init helper
-npm run db:seed      # seed sample data
-```
-
-If the project contains large SQL dumps, keep them in `database/` and avoid committing snapshots larger than GitHub's limits.
+The Angular production build sends requests to `/backend` on the same origin. Configure the web server to strip that prefix and forward requests to NestJS before applying the Angular fallback to `index.html`. For example, `/backend/auth/login` must reach `/auth/login` on the API. For a separate API host, set `apiUrl` in `frontend/src/environments/environment.prod.ts` before building and configure `CORS_ORIGIN` and `FRONTEND_URL` on the API.
 
 ---
 
@@ -114,7 +115,6 @@ PetCareX/
 ├── backend/              # NestJS API server (src, scripts, package.json)
 ├── frontend/             # Angular app (src, assets, angular.json)
 ├── database/             # SQL scripts and sample data
-├── docs/                 # docs + screenshots (recommended)
 ├── start.bat
 └── README.md
 ```
@@ -136,10 +136,4 @@ Please follow the code style used in the project and run tests where applicable.
 
 This project is licensed under the MIT License.
 
-- Repository: https://github.com/RainyinSaiGon/PetCareX
-
----
-
-If you'd like, I can apply the dark-themed styling, insert badges for exact package versions, add `.env.example`, or populate `docs/screenshots/` with images copied from the frontend — tell me which and I will proceed.
-2. Follow the existing TypeScript & linting conventions
-
+- Repository: https://github.com/dinhdaivu/PetCareX

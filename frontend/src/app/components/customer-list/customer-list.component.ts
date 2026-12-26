@@ -1,3 +1,4 @@
+import { environment } from '../../../environments/environment';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -126,7 +127,7 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     this.invoicesLoading = true;
     this.customerInvoices = [];
 
-    this.http.get<any>(`http://localhost:3000/admin/invoices?maKhachHang=${customer.MaKhachHang}&limit=50`)
+    this.http.get<any>(`${environment.apiUrl}/admin/invoices?maKhachHang=${customer.MaKhachHang}&limit=50`)
       .subscribe({
         next: (response) => {
           this.customerInvoices = response.invoices || [];

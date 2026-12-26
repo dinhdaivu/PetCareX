@@ -45,14 +45,14 @@ export interface InactiveCustomer {
   MaKhachHang: number;
   HoTen: string;
   SoDienThoai: string;
-  LastPurchaseDate?: Date;
-  DaysSinceLastPurchase: number;
+  lastPurchaseDate?: string;
+  daysSinceLastPurchase: number;
 }
 
 export interface SpendingTrend {
   month: string;
   totalSpending: number;
-  invoiceCount: number;
+  transactionCount: number;
 }
 
 export interface PaginatedResponse<T> {

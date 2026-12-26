@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CustomerStatisticsService } from '../../services/customer-statistics.service';
-import { CustomerService } from '../../services/customer.service';
-import { CustomerStatistics, InactiveCustomer } from '../../models/customer.model';
+import { finalize, forkJoin } from 'rxjs';
+import { CustomerStatistics, InactiveCustomer, SpendingTrend } from '../../models/customer.model';
 
 @Component({
   selector: 'app-customer-statistics',
@@ -11,82 +11,47 @@ import { CustomerStatistics, InactiveCustomer } from '../../models/customer.mode
   templateUrl: './customer-statistics.component.html',
   styleUrls: ['./customer-statistics.component.css']
 })
-export class CustomerStatisticsComponent implements OnInit, AfterViewInit {
-  @ViewChild('tierChart') tierChartCanvas?: ElementRef<HTMLCanvasElement>;
-  @ViewChild('spendingChart') spendingChartCanvas?: ElementRef<HTMLCanvasElement>;
-
+export class CustomerStatisticsComponent implements OnInit {
   statistics?: CustomerStatistics;
   inactiveCustomers: InactiveCustomer[] = [];
+  trends: SpendingTrend[] = [];
+  tierItems: { tier: string; count: number }[] = [];
   loading = false;
   error = '';
 
-  constructor(
-    private statsService: CustomerStatisticsService,
-    private customerService: CustomerService
-  ) {}
+  constructor(private statsService: CustomerStatisticsService) {}
 
   ngOnInit(): void {
     this.loadStatistics();
   }
 
-  ngAfterViewInit(): void {
-    if (this.statistics) {
-      this.drawCharts();
-    }
-  }
-
   loadStatistics(): void {
     this.loading = true;
     this.error = '';
-
-    this.statsService.getStatistics().subscribe({
-      next: (stats) => {
+    forkJoin({
+      stats: this.statsService.getStatistics(),
+      inactive: this.statsService.getInactiveCustomers(30),
+      trends: this.statsService.getSpendingTrends(6),
+    }).pipe(finalize(() => this.loading = false)).subscribe({
+      next: ({ stats, inactive, trends }) => {
         this.statistics = stats;
-        setTimeout(() => this.drawCharts(), 0);
+        this.inactiveCustomers = inactive;
+        this.trends = trends;
+        const names: Record<string, string> = {
+          'co-ban': 'Cơ bản', 'than-thiet': 'Thân thiết', vip: 'VIP',
+        };
+        this.tierItems = Object.entries(stats.tierDistribution).map(([key, count]) => ({
+          tier: names[key] ?? key, count,
+        }));
       },
-      error: (err) => {
+      error: () => {
         this.error = 'Không thể tải thống kê. Vui lòng thử lại.';
-        console.error('Error loading statistics:', err);
       }
     });
-
-    this.statsService.getInactiveCustomers(30).subscribe({
-      next: (customers) => {
-        this.inactiveCustomers = customers;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Error loading inactive customers:', err);
-        this.loading = false;
-      }
-    });
-  }
-
-  drawCharts(): void {
-    // Since we don't have Chart.js, we'll show data in tables instead
-    // In a real application, you would use ng2-charts or chart.js library
-  }
-
-  getTierItems(): Array<{ tier: string; count: number }> {
-    if (!this.statistics?.tierDistribution) return [];
-    return Object.entries(this.statistics.tierDistribution).map(([tier, count]) => ({
-      tier,
-      count: count as number
-    }));
-  }
-
-  getTierColor(tier: string): string {
-    const colors: { [key: string]: string } = {
-      'Bronze': '#cd7f32',
-      'Silver': '#c0c0c0',
-      'Gold': '#ffd700',
-      'Platinum': '#e5e4e2'
-    };
-    return colors[tier] || '#999';
   }
 
   exportData(): void {
-    this.customerService.exportCustomersToCSV().subscribe({
+    this.statsService.exportCustomersToCSV().subscribe({
       next: (blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');

@@ -1,3 +1,4 @@
+import { environment } from '../../environments/environment';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
@@ -38,7 +39,7 @@ export class AuthService {
   constructor(private http: HttpClient, private router: Router) { }
 
   login(username: string, password: string) {
-    return this.http.post<LoginResp>('http://localhost:3000/auth/login', { username, password }).pipe(
+    return this.http.post<LoginResp>(`${environment.apiUrl}/auth/login`, { username, password }).pipe(
       tap((res) => {
         if (res && res.access_token) {
           localStorage.setItem(this.tokenKey, res.access_token);
@@ -65,7 +66,7 @@ export class AuthService {
   }
 
   register(payload: any) {
-    return this.http.post('http://localhost:3000/auth/register', payload);
+    return this.http.post(`${environment.apiUrl}/auth/register`, payload);
   }
 
   logout() {
@@ -131,20 +132,20 @@ export class AuthService {
   }
 
   profile() {
-    return this.http.get('http://localhost:3000/auth/profile');
+    return this.http.get(`${environment.apiUrl}/auth/profile`);
   }
 
   refresh(refreshToken?: string): Observable<LoginResp> {
     const token = refreshToken || this.getRefreshToken();
-    return this.http.post<LoginResp>('http://localhost:3000/auth/refresh', { refresh_token: token });
+    return this.http.post<LoginResp>(`${environment.apiUrl}/auth/refresh`, { refresh_token: token });
   }
 
   forgot(email: string) {
-    return this.http.post('http://localhost:3000/auth/forgot-password', { email });
+    return this.http.post(`${environment.apiUrl}/auth/forgot-password`, { email });
   }
 
   resetPassword(email: string, token: string, newPassword: string) {
-    return this.http.post('http://localhost:3000/auth/reset-password', { email, token, newPassword });
+    return this.http.post(`${environment.apiUrl}/auth/reset-password`, { email, token, newPassword });
   }
 
   // Decode JWT token to get payload

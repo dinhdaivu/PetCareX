@@ -1,3 +1,4 @@
+import { calendarDate } from '../../../utils/calendar-date';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -45,7 +46,7 @@ export class CustomerAppointmentsComponent implements OnInit {
         this.loadPets();
         this.loadDoctors();
         this.loadBranches();
-        this.bookingForm.ngayHen = new Date().toISOString().split('T')[0];
+        this.bookingForm.ngayHen = calendarDate(new Date());
     }
 
     loadAppointments(): void {
@@ -196,7 +197,7 @@ export class CustomerAppointmentsComponent implements OnInit {
     }
 
     formatDate(date: Date | string): string {
-        return new Date(date).toLocaleDateString('vi-VN');
+        return new Date(calendarDate(date) + 'T00:00:00').toLocaleDateString('vi-VN');
     }
 
     formatTimeRange(apt: CustomerAppointment): string {

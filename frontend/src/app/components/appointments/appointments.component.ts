@@ -1,3 +1,4 @@
+import { calendarDate } from '../../utils/calendar-date';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -72,7 +73,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit(): void {
-        this.selectedDate = new Date().toISOString().split('T')[0];
+        this.selectedDate = calendarDate(new Date());
         this.initWalkInForm();
         this.loadAppointments();
         this.loadDoctors();
@@ -206,9 +207,9 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
     }
 
     getAppointmentsForDate(date: Date): Appointment[] {
-        const dateStr = date.toISOString().split('T')[0];
+        const dateStr = calendarDate(date);
         return this.calendarAppointments.filter((a) => {
-            const apptDate = new Date(a.ngayHen).toISOString().split('T')[0];
+            const apptDate = calendarDate(a.ngayHen);
             return apptDate === dateStr;
         });
     }
@@ -225,7 +226,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
 
     selectCalendarDate(day: { date: Date; appointments: Appointment[] }): void {
         this.selectedCalendarDate = day.date;
-        this.selectedDate = day.date.toISOString().split('T')[0];
+        this.selectedDate = calendarDate(day.date);
         this.loadAppointments();
     }
 
@@ -310,7 +311,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
             selectedPet: null,
             maChiNhanh: '',
             maDichVu: '',
-            ngayHen: now.toISOString().split('T')[0],
+            ngayHen: calendarDate(now),
             gioBatDau: currentTime,
             gioKetThuc: this.calculateEndTime(currentTime),
             trangThai: 'Đang chờ',
@@ -328,7 +329,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
             selectedPet: null,
             maChiNhanh: '',
             maDichVu: '',
-            ngayHen: targetDate.toISOString().split('T')[0],
+            ngayHen: calendarDate(targetDate),
             gioBatDau: currentTime,
             gioKetThuc: this.calculateEndTime(currentTime),
             trangThai: 'Đang chờ',
@@ -501,7 +502,7 @@ export class AppointmentsComponent implements OnInit, OnDestroy {
     // === HELPERS ===
 
     formatDate(date: string | Date): string {
-        return new Date(date).toLocaleDateString('vi-VN');
+        return new Date(calendarDate(date) + 'T00:00:00').toLocaleDateString('vi-VN');
     }
 
     formatMonthYear(): string {
