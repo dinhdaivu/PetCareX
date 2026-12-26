@@ -1,11 +1,11 @@
 <div class="customer-container">
     <div class="page-header">
         <div>
-            <h1>Thú Cưng Của Tôi</h1>
+            <h1>Thú cưng của tôi</h1>
             <p>Quản lý hồ sơ sức khỏe và lịch trình cho các bé</p>
         </div>
         <button class="btn btn-primary" [routerLink]="['/customer/pets/new']">
-            <i class="fa-solid fa-plus"></i> Thêm Thú Cưng
+            <i class="fa-solid fa-plus"></i> Thêm thú cưng
         </button>
     </div>
 
@@ -14,15 +14,15 @@
         <i class="fa-solid fa-circle-notch fa-spin"></i>
     </div>
 
-    <!-- Empty State -->
-    <div class="empty-state" *ngIf="!isLoading && pets.length === 0">
+    <div *ngIf="failed" role="alert" class="alert alert-error">Không thể tải thú cưng. <button class="btn" (click)="loadPets()">Thử lại</button></div>
+    <div class="empty-state" *ngIf="!failed && !isLoading && pets.length === 0">
         <div class="empty-state-icon">
             <i class="fa-solid fa-paw"></i>
         </div>
         <h3>Chào bạn mới!</h3>
         <p>Bạn chưa có thú cưng nào được liên kết. Hãy thêm hồ sơ cho bé để bắt đầu theo dõi sức khỏe và đặt lịch khám
             dễ dàng hơn.</p>
-        <button class="btn btn-primary" [routerLink]="['/customer/pets/new']">Thêm Hồ Sơ Ngay</button>
+        <button class="btn btn-primary" [routerLink]="['/customer/pets/new']">Thêm hồ sơ ngay</button>
     </div>
 
     <!-- Pet Grid -->
@@ -61,7 +61,7 @@
 
             <div class="pet-actions">
                 <a [routerLink]="['/customer/history']" [queryParams]="{petId: pet.maThuCung}" class="btn btn-outline">
-                    <i class="fa-solid fa-file-medical-alt"></i> Xem Hồ Sơ Sức Khỏe
+                    <i class="fa-solid fa-file-medical-alt"></i> Xem hồ sơ sức khỏe
                 </a>
             </div>
         </div>

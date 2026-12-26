@@ -2,12 +2,12 @@
   <!-- Header -->
   <div class="page-header">
     <div class="header-content">
-      <h1>Báo Cáo & Phân Tích</h1>
-      <p class="subtitle">Tổng quan hệ thống và phân tích chi tiết</p>
+      <h1>Tổng quan phòng khám</h1>
+      <p class="subtitle">Doanh thu, khách hàng và hoạt động khám bệnh.</p>
     </div>
     <div class="header-actions">
-      <button class="btn btn-outline" (click)="loadAllData()">
-        Làm mới
+      <button class="btn btn-outline" [disabled]="loading" (click)="loadAllData()">
+        <i class="fa-solid fa-arrows-rotate"></i> Làm mới
       </button>
     </div>
   </div>
@@ -28,12 +28,12 @@
     
     <!-- KPI Cards -->
     <div class="kpi-section">
-      <h2>Chỉ Số Chính</h2>
+      <h2>Chỉ số chính</h2>
       <div class="kpi-grid">
         <!-- Revenue Card -->
         <div class="kpi-card revenue-card">
           <div class="kpi-details">
-            <h3>Doanh Thu</h3>
+            <h3><i class="fa-solid fa-wallet"></i> Doanh thu</h3>
             <div class="kpi-values">
               <div class="kpi-value-item">
                 <span class="label">Hôm nay:</span>
@@ -58,7 +58,7 @@
         <!-- Customers Card -->
         <div class="kpi-card customers-card">
           <div class="kpi-details">
-            <h3>Khách Hàng</h3>
+            <h3><i class="fa-solid fa-users"></i> Khách hàng</h3>
             <div class="kpi-values">
               <div class="kpi-value-item highlight">
                 <span class="label">Tổng số:</span>
@@ -79,7 +79,7 @@
         <!-- Appointments Card -->
         <div class="kpi-card appointments-card">
           <div class="kpi-details">
-            <h3>Lịch Hẹn</h3>
+            <h3><i class="fa-solid fa-calendar-check"></i> Lịch hẹn</h3>
             <div class="kpi-values">
               <div class="kpi-value-item">
                 <span class="label">Hôm nay:</span>
@@ -96,7 +96,7 @@
         <!-- Employees Card -->
         <div class="kpi-card employees-card">
           <div class="kpi-details">
-            <h3>Nhân Viên</h3>
+            <h3><i class="fa-solid fa-id-badge"></i> Nhân viên</h3>
             <div class="kpi-values">
               <div class="kpi-value-item highlight">
                 <span class="label">Tổng số:</span>
@@ -115,14 +115,14 @@
     <!-- Revenue Report Section -->
     <div class="report-section" *ngIf="revenueReport">
       <div class="section-header">
-        <h2>Báo Cáo Doanh Thu</h2>
+        <h2>Báo cáo doanh thu</h2>
         <div class="section-controls">
-          <select [(ngModel)]="selectedPeriod" (change)="onPeriodChange()" class="form-control">
+          <select aria-label="Khoảng thời gian" [(ngModel)]="selectedPeriod" (change)="onPeriodChange()" class="form-control">
             <option value="week">7 ngày qua</option>
             <option value="month">Tháng này</option>
             <option value="year">Năm nay</option>
           </select>
-          <select [(ngModel)]="selectedTimeFrame" (change)="onTimeFrameChange()" class="form-control">
+          <select aria-label="Nhóm theo" [(ngModel)]="selectedTimeFrame" (change)="onTimeFrameChange()" class="form-control">
             <option [value]="RevenueTimeFrame.DAILY">Theo ngày</option>
             <option [value]="RevenueTimeFrame.WEEKLY">Theo tuần</option>
             <option [value]="RevenueTimeFrame.MONTHLY">Theo tháng</option>
@@ -133,7 +133,7 @@
 
       <div class="revenue-summary">
         <div class="summary-card">
-          <h4>Tổng Doanh Thu</h4>
+          <h4>Tổng doanh thu</h4>
           <div class="summary-value">{{formatCurrency(revenueReport.totalRevenue)}}</div>
           <div class="comparison" *ngIf="revenueReport.comparison">
             <span [class]="getChangeClass(revenueReport.comparison.changePercentage)">
@@ -144,19 +144,20 @@
         </div>
 
         <div class="summary-card">
-          <h4>Doanh Thu Sản Phẩm</h4>
+          <h4>Doanh thu sản phẩm (ước tính)</h4>
           <div class="summary-value">{{formatCurrency(revenueReport.productRevenue)}}</div>
         </div>
         <div class="summary-card">
-          <h4>Doanh Thu Dịch Vụ</h4>
+          <h4>Doanh thu dịch vụ (ước tính)</h4>
           <div class="summary-value">{{formatCurrency(revenueReport.serviceRevenue)}}</div>
         </div>
       </div>
 
       <!-- Revenue Chart -->
       <div class="chart-container">
-        <h4>Biểu Đồ Doanh Thu</h4>
-        <div class="bar-chart">
+        <h4>Biểu đồ doanh thu</h4>
+        <p class="notice" *ngIf="!revenueChartData.length">Chưa có doanh thu trong kỳ này.</p>
+        <div class="bar-chart" *ngIf="revenueChartData.length" tabindex="0" aria-label="Doanh thu theo thời gian">
           <div class="chart-bars">
             <div 
               *ngFor="let value of revenueChartData; let i = index" 
@@ -175,7 +176,7 @@
 
       <!-- Revenue by Branch -->
       <div class="branch-revenue" *ngIf="revenueReport.revenueByBranch && revenueReport.revenueByBranch.length > 0">
-        <h4>Doanh Thu Theo Chi Nhánh</h4>
+        <h4>Doanh thu theo chi nhánh</h4>
         <div class="branch-list">
           <div *ngFor="let branch of revenueReport.revenueByBranch" class="branch-item">
             <span class="branch-name">{{branch.tenChiNhanh}}</span>
@@ -187,16 +188,16 @@
 
     <!-- Top Services Section -->
     <div class="report-section" *ngIf="topServices.length > 0">
-      <h2>🏆 Top Dịch Vụ (3 tháng qua)</h2>
+      <h2>🏆 Top dịch vụ (3 tháng qua)</h2>
       <div class="table-container">
         <table class="data-table">
           <thead>
             <tr>
               <th>STT</th>
-              <th>Tên Dịch Vụ</th>
-              <th>Số Lần Sử Dụng</th>
-              <th>Tổng Doanh Thu</th>
-              <th>Giá Trung Bình</th>
+              <th>Tên dịch vụ</th>
+              <th>Số lần sử dụng</th>
+              <th>Tổng doanh thu</th>
+              <th>Giá trung bình</th>
             </tr>
           </thead>
           <tbody>
@@ -214,14 +215,14 @@
 
     <!-- Top Products Section -->
     <div class="report-section" *ngIf="dashboard.topProducts.length > 0">
-      <h2>🛍️ Top Sản Phẩm (30 ngày qua)</h2>
+      <h2>🛍️ Top sản phẩm (30 ngày qua)</h2>
       <div class="table-container">
         <table class="data-table">
           <thead>
             <tr>
               <th>STT</th>
-              <th>Tên Sản Phẩm</th>
-              <th>Số Lượng Bán</th>
+              <th>Tên sản phẩm</th>
+              <th>Số lượng bán</th>
               <th>Doanh Thu</th>
             </tr>
           </thead>
@@ -239,18 +240,18 @@
 
     <!-- Member Tier Statistics -->
     <div class="report-section" *ngIf="memberTiers">
-      <h2>Thống Kê Hạng Thành Viên</h2>
+      <h2>Thống kê hạng thành viên</h2>
       
       <div class="tier-summary">
         <div class="tier-total">
-          <h4>Tổng Thành Viên</h4>
+          <h4>Tổng thành viên</h4>
           <div class="tier-total-value">{{formatNumber(memberTiers.totalMembers)}}</div>
         </div>
       </div>
 
       <!-- Tier Distribution -->
       <div class="tier-distribution">
-        <h4>Phân Bố Theo Hạng</h4>
+        <h4>Phân bố theo hạng</h4>
         <div class="tier-grid">
           <div 
             *ngFor="let tier of memberTiers.tierDistribution; let i = index" 
@@ -288,15 +289,15 @@
 
       <!-- Recent Upgrades -->
       <div class="recent-upgrades" *ngIf="memberTiers.recentUpgrades.length > 0">
-        <h4>Nâng Hạng Gần Đây (30 ngày)</h4>
+        <h4>Nâng hạng gần đây (30 ngày)</h4>
         <div class="table-container">
           <table class="data-table">
             <thead>
               <tr>
-                <th>Khách Hàng</th>
-                <th>Hạng Cũ</th>
-                <th>Hạng Mới</th>
-                <th>Ngày Nâng Hạng</th>
+                <th>Khách hàng</th>
+                <th>Hạng cũ</th>
+                <th>Hạng mới</th>
+                <th>Ngày nâng hạng</th>
               </tr>
             </thead>
             <tbody>
@@ -314,7 +315,7 @@
 
     <!-- Employee Distribution -->
     <div class="report-section" *ngIf="dashboard.employees.byType.length > 0">
-      <h2>👨‍💼 Phân Bố Nhân Viên Theo Loại</h2>
+      <h2>👨‍💼 Phân bố nhân viên theo loại</h2>
       <div class="employee-distribution">
         <div *ngFor="let type of dashboard.employees.byType; let i = index" class="employee-type-card">
           <div class="type-icon">{{i + 1}}</div>

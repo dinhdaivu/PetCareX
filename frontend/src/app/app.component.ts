@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { NavComponent } from './components/nav/nav.component';
 import { NotificationComponent } from './components/notification/notification.component';
@@ -12,5 +12,9 @@ import { ConfirmationDialogComponent } from './components/confirmation-dialog/co
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'PetCareX - Quản Lý Thú Cưng';
+  constructor(private router: Router) {}
+
+  get isAccess(): boolean {
+    return /^\/auth\/(login|register|forgot|reset)(?:[?#]|$)/.test(this.router.url);
+  }
 }

@@ -8,8 +8,7 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-forgot',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './forgot.component.html',
-  styleUrls: ['./forgot.component.css']
+  templateUrl: './forgot.component.html'
 })
 export class ForgotComponent {
   form: any;
@@ -22,7 +21,10 @@ export class ForgotComponent {
   }
 
   submit() {
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.error = 'Vui lòng nhập địa chỉ email hợp lệ.';
+      return;
+    }
     this.loading = true; this.message = null; this.error = null;
     const email = this.form.value.email;
     this.auth.forgot(email).subscribe({ next: () => { this.loading = false; this.message = 'Nếu email này có tài khoản, chúng tôi đã gửi liên kết đặt lại mật khẩu.'; }, error: (e: any) => { this.loading = false; this.error = 'Yêu cầu thất bại'; } });

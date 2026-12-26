@@ -1,158 +1,63 @@
-<div class="shop-container">
-    <!-- Category Sidebar -->
-    <aside class="category-sidebar">
-        <div class="sidebar-header">
-            <i class="fa-solid fa-list"></i>
-            <span>Danh Mục</span>
-        </div>
-        <ul class="category-list">
-            <li [class.active]="!selectedCategory" (click)="selectCategory('')">
-                <i class="fa-solid fa-border-all"></i>
-                <span>Tất cả</span>
-            </li>
-            <li *ngFor="let cat of categories" [class.active]="selectedCategory === cat" (click)="selectCategory(cat)">
-                <i class="fa-solid fa-tag"></i>
-                <span>{{ cat }}</span>
-            </li>
-        </ul>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="shop-main">
-        <!-- Search & Filter Bar -->
-        <div class="shop-toolbar">
-            <div class="search-section">
-                <div class="search-box">
-                    <i class="fa-solid fa-search"></i>
-                    <input type="text" [(ngModel)]="searchQuery" (keyup.enter)="onSearch()"
-                        placeholder="Tìm kiếm sản phẩm..." />
-                    <button class="search-btn" (click)="onSearch()">
-                        <i class="fa-solid fa-search"></i>
-                    </button>
-                </div>
-            </div>
-
-            <div class="filter-section">
-                <span class="filter-label">Sắp xếp theo</span>
-                <div class="sort-options">
-                    <button [class.active]="sortBy === 'name'" (click)="setSortBy('name')">Phổ biến</button>
-                    <button [class.active]="sortBy === 'newest'" (click)="setSortBy('newest')">Mới nhất</button>
-                    <button [class.active]="sortBy === 'price_asc'" (click)="setSortBy('price_asc')">
-                        Giá <i class="fa-solid fa-arrow-up"></i>
-                    </button>
-                    <button [class.active]="sortBy === 'price_desc'" (click)="setSortBy('price_desc')">
-                        Giá <i class="fa-solid fa-arrow-down"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Results Info -->
-        <div class="results-info" *ngIf="!isLoading">
-            <span>Hiển thị {{ products.length }} / {{ totalProducts }} sản phẩm</span>
-            <span *ngIf="selectedCategory" class="active-filter">
-                <i class="fa-solid fa-filter"></i> {{ selectedCategory }}
-                <button class="clear-filter" (click)="selectCategory('')">×</button>
-            </span>
-        </div>
-
-        <!-- Loading -->
-        <div class="loading-container" *ngIf="isLoading">
-            <div class="loading-grid">
-                <div class="skeleton-card" *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-                    <div class="skeleton-image"></div>
-                    <div class="skeleton-text"></div>
-                    <div class="skeleton-text short"></div>
-                    <div class="skeleton-price"></div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Product Grid -->
-        <div class="products-grid" *ngIf="!isLoading">
-            <div class="product-card" *ngFor="let product of products" (click)="viewProduct(product)">
-                <!-- Product Image -->
-                <div class="product-image">
-                    <!-- Real image if available -->
-                    <img *ngIf="product.hinhAnh" [src]="product.hinhAnh" [alt]="product.tenSanPham" class="product-img"
-                        (error)="onImageError($event)">
-                    <!-- Placeholder if no image -->
-                    <div class="image-placeholder" *ngIf="!product.hinhAnh">
-                        <i class="fa-solid fa-box"></i>
-                    </div>
-                    <!-- Badges -->
-                    <div class="badges">
-                        <span class="badge hot" *ngIf="product.tonKho < 10 && product.tonKho > 0">Hot</span>
-                    </div>
-                    <!-- Quick Actions -->
-                    <div class="quick-actions">
-                        <button class="quick-add" (click)="addToCart(product, $event)"
-                            [disabled]="product.tonKho === 0">
-                            <i class="fa-solid fa-cart-plus"></i>
-                            <span>Thêm vào giỏ</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- Product Info -->
-                <div class="product-info">
-                    <h3 class="product-name">{{ product.tenSanPham }}</h3>
-                    <div class="product-category">
-                        <span class="category-tag">{{ product.loaiSanPham }}</span>
-                    </div>
-                    <div class="product-price">
-                        <span class="current-price">{{ formatPrice(product.giaTien) }}</span>
-                    </div>
-                    <div class="product-stats">
-                        <span class="stock" [class.low-stock]="product.tonKho < 10">
-                            <i class="fa-solid fa-cube"></i>
-                            {{ product.tonKho > 0 ? 'Còn ' + product.tonKho : 'Hết hàng' }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Empty State -->
-        <div class="empty-state" *ngIf="!isLoading && products.length === 0">
-            <div class="empty-icon">
-                <i class="fa-solid fa-box-open"></i>
-            </div>
-            <h3>Không tìm thấy sản phẩm</h3>
-            <p>Thử thay đổi bộ lọc hoặc tìm kiếm với từ khóa khác</p>
-            <button class="reset-btn" (click)="resetFilters()">
-                <i class="fa-solid fa-rotate-left"></i>
-                Xóa bộ lọc
-            </button>
-        </div>
-
-        <!-- Pagination -->
-        <div class="pagination" *ngIf="!isLoading && totalPages > 1">
-            <button class="page-btn" [disabled]="currentPage === 1" (click)="goToPage(currentPage - 1)">
-                <i class="fa-solid fa-chevron-left"></i>
-            </button>
-            <button class="page-btn" *ngFor="let page of getPageNumbers()" [class.active]="currentPage === page"
-                (click)="goToPage(page)">
-                {{ page }}
-            </button>
-            <button class="page-btn" [disabled]="currentPage === totalPages" (click)="goToPage(currentPage + 1)">
-                <i class="fa-solid fa-chevron-right"></i>
-            </button>
-        </div>
-    </main>
-
-    <!-- Floating Cart -->
-    <div class="floating-cart" [class.has-items]="getCartCount() > 0" (click)="goToCart()">
-        <i class="fa-solid fa-shopping-cart"></i>
-        <span class="cart-count" *ngIf="getCartCount() > 0">{{ getCartCount() }}</span>
-        <div class="cart-preview" *ngIf="getCartCount() > 0">
-            <span>{{ formatPrice(getCartTotal()) }}</span>
-        </div>
+<section class="shop">
+  <header class="page-header">
+    <div>
+      <h1>Cửa hàng</h1>
+      <p>Thức ăn, phụ kiện và đồ dùng chăm sóc thú cưng.</p>
     </div>
-</div>
-
-<!-- Added to Cart Notification -->
-<div class="notification" [class.show]="showAddedNotification">
-    <i class="fa-solid fa-check-circle"></i>
-    <span>Đã thêm "{{ addedProductName }}" vào giỏ hàng!</span>
-</div>
+    <form role="search" (ngSubmit)="onSearch()">
+      <input type="search" [(ngModel)]="searchQuery" name="search" placeholder="Tìm sản phẩm…" aria-label="Tìm sản phẩm" (search)="!searchQuery && onSearch()">
+      <button aria-label="Tìm" class="btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+  </header>
+  <div class="toolbar">
+    <div class="categories" role="group" aria-label="Danh mục">
+      <button [attr.aria-pressed]="!selectedCategory" (click)="selectCategory('')">Tất cả</button>
+      @for (category of categories; track category) {
+        <button [attr.aria-pressed]="selectedCategory === category" (click)="selectCategory(category)">{{ category }}</button>
+      }
+    </div>
+    <select aria-label="Sắp xếp sản phẩm" [ngModel]="sortBy" (ngModelChange)="setSortBy($event)">
+      <option value="name">Tên A – Z</option>
+      <option value="newest">Mới nhất</option>
+      <option value="price_asc">Giá tăng dần</option>
+      <option value="price_desc">Giá giảm dần</option>
+    </select>
+  </div>
+  @if (isLoading) {
+    <div role="status" class="notice"><div class="spinner"></div>Đang tải sản phẩm…</div>
+  } @else if (failed) {
+    <div role="alert" class="card notice">Không thể tải sản phẩm. <button class="btn" (click)="loadProducts()">Thử lại</button></div>
+  } @else if (!products.length) {
+    <div class="card notice" role="status">
+      <h2>Không tìm thấy sản phẩm</h2>
+      <button class="btn" (click)="resetFilters()">Xóa bộ lọc</button>
+    </div>
+  } @else {
+    <div class="count" role="status">{{ totalProducts }} sản phẩm
+      @if (selectedCategory || searchQuery) { <button (click)="resetFilters()">Xóa bộ lọc</button> }
+    </div>
+    <div class="products">
+      @for (product of products; track product.maSanPham) {
+        <article>
+          <a [routerLink]="['/customer/products', product.maSanPham]">
+            <div class="photo">
+              @if (product.hinhAnh) {
+                <img [src]="product.hinhAnh" alt="" loading="lazy" (error)="product.hinhAnh = undefined">
+              } @else { <i class="fa-solid fa-box-open"></i> }
+              @if (!product.tonKho) { <span>Hết hàng</span> }
+            </div>
+            <small>{{ product.loaiSanPham }}</small>
+            <h2>{{ product.tenSanPham }}</h2>
+          </a>
+          <div class="price">
+            {{ formatPrice(product.giaTien) }}
+            <button [disabled]="!product.tonKho" (click)="addToCart(product)" [attr.aria-label]="'Thêm vào giỏ hàng · ' + product.tenSanPham" title="Thêm vào giỏ hàng">
+              <i class="fa-solid fa-cart-plus"></i>
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+  <app-pagination *ngIf="!failed" [page]="currentPage" [totalPages]="totalPages" (changePage)="goToPage($event)" />
+</section>

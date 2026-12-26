@@ -1,9 +1,16 @@
-<div class="auth-card">
-  <h2>Hồ sơ</h2>
-  <div *ngIf="loading">Đang tải...</div>
-  <div *ngIf="error" class="error">{{ error }}</div>
-  <div *ngIf="profile">
-    <p><strong>Tên:</strong> {{ profile.name || profile.fullName || profile.username }}</p>
-    <p><strong>Email:</strong> {{ profile.email }}</p>
-  </div>
-</div>
+<section class="profile">
+  <h1>Hồ sơ cá nhân</h1>
+  @if (loading) { <p role="status">Đang tải hồ sơ…</p> }
+  @if (error) { <p role="alert">{{ error }}</p><button class="btn-primary" (click)="reload()">Thử lại</button> }
+  @if (profile) {
+    <div class="card">
+      <img src="/mark.svg" width="52" height="52" alt="">
+      <h2>{{ profile.full_name || profile.fullName || profile.name || profile.username }}</h2>
+      <dl>
+        <dt>Tên đăng nhập</dt><dd>{{ profile.username || '—' }}</dd>
+        <dt>Email</dt><dd>{{ profile.email || '—' }}</dd>
+        <dt>Số điện thoại</dt><dd>{{ profile.phone || 'Chưa cập nhật' }}</dd>
+      </dl>
+    </div>
+  }
+</section>

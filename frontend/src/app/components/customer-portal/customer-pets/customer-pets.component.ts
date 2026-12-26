@@ -13,6 +13,7 @@ import { CustomerPortalService, Pet } from '../../../services/customer-portal.se
 export class CustomerPetsComponent implements OnInit {
     pets: Pet[] = [];
     isLoading = false;
+    failed = false;
 
     constructor(private customerService: CustomerPortalService) { }
 
@@ -21,6 +22,7 @@ export class CustomerPetsComponent implements OnInit {
     }
 
     loadPets(): void {
+        this.failed = false;
         this.isLoading = true;
         this.customerService.getPets().subscribe({
             next: (data) => {
@@ -28,7 +30,7 @@ export class CustomerPetsComponent implements OnInit {
                 this.isLoading = false;
             },
             error: (err) => {
-                console.error('Error loading pets:', err);
+                this.failed = true;
                 this.isLoading = false;
             },
         });

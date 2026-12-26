@@ -1,16 +1,18 @@
 <div class="appointments-page">
     <div class="page-header">
         <div>
-            <h1><i class="fa-solid fa-calendar-check"></i> Lịch Hẹn Khám</h1>
+            <h1><i class="fa-solid fa-calendar-check"></i> Lịch hẹn khám</h1>
             <p>Đặt lịch và quản lý các cuộc hẹn khám bệnh cho thú cưng</p>
         </div>
         <button class="book-btn" (click)="openBookingForm()">
-            <i class="fa-solid fa-plus"></i> Đặt Lịch Mới
+            <i class="fa-solid fa-plus"></i> Đặt lịch mới
         </button>
     </div>
 
+    <div *ngIf="failed" role="alert" class="alert alert-error">Không thể tải lịch hẹn. <button class="btn" (click)="loadAppointments()">Thử lại</button></div>
+    <div class="spinner" role="status" aria-label="Đang tải" *ngIf="isLoading"></div>
     <!-- Upcoming Appointments -->
-    <section class="section">
+    <section class="section" *ngIf="!isLoading && !failed">
         <h2><i class="fa-solid fa-clock"></i> Lịch hẹn sắp tới</h2>
         <div class="appointments-list" *ngIf="getUpcoming().length > 0">
             <div class="appointment-card" *ngFor="let apt of getUpcoming()">
@@ -57,16 +59,16 @@
 </div>
 
 <!-- Booking Modal -->
-<div class="modal-overlay" *ngIf="showBookingForm" (click)="closeBookingForm()">
+<div class="modal-overlay" *ngIf="showBookingForm" appModalFocus="closeBookingForm" (keydown.escape)="closeBookingForm()" (click)="closeBookingForm()">
     <div class="modal-container" (click)="$event.stopPropagation()">
         <div class="modal-header">
-            <h2><i class="fa-solid fa-calendar-plus"></i> Đặt Lịch Khám</h2>
-            <button class="close-btn" (click)="closeBookingForm()"><i class="fa-solid fa-times"></i></button>
+            <h2><i class="fa-solid fa-calendar-plus"></i> Đặt lịch khám</h2>
+            <button class="close-btn" aria-label="Đóng" (click)="closeBookingForm()"><i class="fa-solid fa-times"></i></button>
         </div>
         <div class="modal-body">
             <div class="form-group">
                 <label><i class="fa-solid fa-paw"></i> Chọn thú cưng *</label>
-                <select [(ngModel)]="bookingForm.maThuCung">
+                <select aria-label="Chọn thú cưng" [(ngModel)]="bookingForm.maThuCung">
                     <option value="" disabled>-- Chọn thú cưng --</option>
                     <option *ngFor="let pet of pets" [value]="pet.maThuCung">{{ pet.tenThuCung }} ({{ pet.chungLoai }})
                     </option>
@@ -76,14 +78,14 @@
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-building"></i> Chọn chi nhánh *</label>
-                <select [(ngModel)]="bookingForm.maChiNhanh" (change)="onBranchChange()">
+                <select aria-label="Chọn chi nhánh" [(ngModel)]="bookingForm.maChiNhanh" (change)="onBranchChange()">
                     <option *ngFor="let branch of branches" [value]="branch.maChiNhanh">{{ branch.tenChiNhanh }}
                     </option>
                 </select>
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-stethoscope"></i> Chọn dịch vụ *</label>
-                <select [(ngModel)]="bookingForm.maDichVu"
+                <select aria-label="Chọn dịch vụ" [(ngModel)]="bookingForm.maDichVu"
                     [disabled]="!bookingForm.maChiNhanh || services.length === 0">
                     <option value="" disabled>-- Chọn dịch vụ --</option>
                     <option *ngFor="let service of services" [value]="service.maDichVu">{{ service.tenDichVu }}</option>
@@ -94,7 +96,7 @@
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-user-doctor"></i> Chọn bác sĩ</label>
-                <select [(ngModel)]="bookingForm.maBacSi" (change)="onDateOrDoctorChange()">
+                <select aria-label="Chọn bác sĩ" [(ngModel)]="bookingForm.maBacSi" (change)="onDateOrDoctorChange()">
                     <option value="">-- Tùy chọn --</option>
                     <option *ngFor="let doc of doctors" [value]="doc.maNhanVien">{{ doc.hoTen }}</option>
                 </select>
@@ -102,27 +104,27 @@
             <div class="form-row">
                 <div class="form-group">
                     <label><i class="fa-solid fa-calendar"></i> Ngày khám *</label>
-                    <input type="date" [(ngModel)]="bookingForm.ngayHen" (change)="onDateOrDoctorChange()" />
+                    <input aria-label="Ngày khám" type="date" [(ngModel)]="bookingForm.ngayHen" (change)="onDateOrDoctorChange()" />
                 </div>
                 <div class="form-group">
                     <label><i class="fa-solid fa-clock"></i> Giờ bắt đầu *</label>
-                    <input type="time" [(ngModel)]="bookingForm.gioBatDau" (change)="onStartTimeChange()" />
+                    <input aria-label="Giờ bắt đầu" type="time" [(ngModel)]="bookingForm.gioBatDau" (change)="onStartTimeChange()" />
                 </div>
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-clock"></i> Giờ kết thúc (tùy chọn)</label>
-                <input type="time" [(ngModel)]="bookingForm.gioKetThuc" />
+                <input aria-label="Giờ kết thúc (tùy chọn)" type="time" [(ngModel)]="bookingForm.gioKetThuc" />
                 <small class="helper-text">Nếu không nhập, mặc định sẽ là 20 phút sau giờ bắt đầu</small>
             </div>
             <div class="form-group">
                 <label><i class="fa-solid fa-sticky-note"></i> Lý do khám / Ghi chú</label>
-                <textarea [(ngModel)]="bookingForm.ghiChu"
+                <textarea aria-label="Lý do khám / Ghi chú" [(ngModel)]="bookingForm.ghiChu"
                     placeholder="Mô tả triệu chứng hoặc lý do khám..."></textarea>
             </div>
         </div>
         <div class="modal-footer">
             <button class="btn-cancel" (click)="closeBookingForm()">Hủy</button>
-            <button class="btn-book" (click)="bookAppointment()" [disabled]="isBooking">
+            <button class="btn-book btn-primary" (click)="bookAppointment()" [disabled]="isBooking">
                 <i class="fa-solid" [ngClass]="isBooking ? 'fa-spinner fa-spin' : 'fa-check'"></i>
                 {{ isBooking ? 'Đang đặt...' : 'Xác nhận đặt lịch' }}
             </button>

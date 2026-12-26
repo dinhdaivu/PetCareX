@@ -1,13 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { PaginationComponent } from '../../pagination/pagination.component';
+import { NotificationService } from '../../../services/notification.service';
+import { Subscription } from 'rxjs';
+import { RouterModule } from '@angular/router';
 import { CustomerPortalService, Product } from '../../../services/customer-portal.service';
 
 @Component({
     selector: 'app-customer-products',
     standalone: true,
-    imports: [CommonModule, FormsModule, RouterModule],
+    imports: [CommonModule, FormsModule, RouterModule, PaginationComponent],
     templateUrl: './customer-products.component.html',
     styleUrls: ['./customer-products.component.css'],
 })
@@ -27,13 +30,14 @@ export class CustomerProductsComponent implements OnInit {
     totalProducts = 0;
     totalPages = 0;
 
-    // Cart notification
-    showAddedNotification = false;
-    addedProductName = '';
+    failed = false;
+    private request?: Subscription;
+
+    ngOnDestroy(): void { this.request?.unsubscribe(); }
 
     constructor(
         private customerService: CustomerPortalService,
-        private router: Router
+        private notifications: NotificationService
     ) { }
 
     ngOnInit(): void {
@@ -42,9 +46,10 @@ export class CustomerProductsComponent implements OnInit {
     }
 
     loadProducts(): void {
+        this.request?.unsubscribe();
+        this.failed = false;
         this.isLoading = true;
-
-        this.customerService
+        this.request = this.customerService
             .getProducts({
                 loai: this.selectedCategory || undefined,
                 search: this.searchQuery || undefined,
@@ -60,7 +65,7 @@ export class CustomerProductsComponent implements OnInit {
                     this.isLoading = false;
                 },
                 error: (err) => {
-                    console.error('Error loading products:', err);
+                    this.failed = true;
                     this.isLoading = false;
                 },
             });
@@ -111,69 +116,18 @@ export class CustomerProductsComponent implements OnInit {
         }
     }
 
-    getPageNumbers(): number[] {
-        const pages: number[] = [];
-        const maxVisible = 5;
-        let start = Math.max(1, this.currentPage - Math.floor(maxVisible / 2));
-        let end = Math.min(this.totalPages, start + maxVisible - 1);
-
-        if (end - start + 1 < maxVisible) {
-            start = Math.max(1, end - maxVisible + 1);
+    addToCart(product: Product): void {
+        if (this.customerService.addToCart(product)) {
+            this.notifications.success(`Đã thêm ${product.tenSanPham} vào giỏ hàng.`);
+        } else {
+            this.notifications.warning('Số lượng trong giỏ đã đạt giới hạn tồn kho.');
         }
-
-        for (let i = start; i <= end; i++) {
-            pages.push(i);
-        }
-        return pages;
     }
 
-    // Product Actions
-    viewProduct(product: Product): void {
-        this.router.navigate(['/customer/products', product.maSanPham]);
-    }
-
-    addToCart(product: Product, event?: Event): void {
-        if (event) {
-            event.stopPropagation();
-        }
-        this.customerService.addToCart(product, 1);
-        this.addedProductName = product.tenSanPham;
-        this.showAddedNotification = true;
-        setTimeout(() => {
-            this.showAddedNotification = false;
-        }, 2500);
-    }
-
-    goToCart(): void {
-        this.router.navigate(['/customer/cart']);
-    }
-
-    // Helpers
     formatPrice(price: number): string {
         return new Intl.NumberFormat('vi-VN', {
             style: 'currency',
             currency: 'VND',
         }).format(price);
-    }
-
-    getCartCount(): number {
-        return this.customerService.getCartCount();
-    }
-
-    getCartTotal(): number {
-        return this.customerService.getCartTotal();
-    }
-
-    // Handle broken images
-    onImageError(event: Event): void {
-        const img = event.target as HTMLImageElement;
-        img.style.display = 'none';
-        const parent = img.parentElement;
-        if (parent && !parent.querySelector('.image-placeholder')) {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'image-placeholder';
-            placeholder.innerHTML = '<i class="fa-solid fa-box"></i>';
-            parent.appendChild(placeholder);
-        }
     }
 }

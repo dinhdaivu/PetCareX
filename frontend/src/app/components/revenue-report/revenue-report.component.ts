@@ -1,3 +1,6 @@
+import { Subscription } from 'rxjs';
+import { RevenueReportResponse } from '../../services/analytics.service';
+import { calendarDate } from '../../utils/calendar-date';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, FormsModule } from '@angular/forms';
@@ -26,8 +29,13 @@ export class RevenueReportComponent implements OnInit {
 
   selectedBranch = '';
   selectedYear = new Date().getFullYear();
-  startDate = '';
-  endDate = '';
+  startDate = calendarDate(new Date()).slice(0, 8) + '01';
+  endDate = calendarDate(new Date());
+  error = '';
+  monthly: { period: string; revenue: number }[] = [];
+  private requests = new Subscription();
+
+  ngOnDestroy(): void { this.requests.unsubscribe(); }
 
   dateRangeForm!: FormGroup;
   private apiUrl = environment.apiUrl;
@@ -57,24 +65,35 @@ export class RevenueReportComponent implements OnInit {
   }
 
   loadData() {
+    this.requests.unsubscribe();
+    this.requests = new Subscription();
+    this.loading = false;
+    this.error = '';
+    if (this.startDate && this.endDate && this.endDate < this.startDate) {
+      this.error = 'Ngày kết thúc phải từ ngày bắt đầu trở đi.';
+      return;
+    }
     this.loading = true;
 
     // Build query params
-    let params: any = {};
-    if (this.startDate) params.startDate = this.startDate;
-    if (this.endDate) params.endDate = this.endDate;
+    const params: Record<string, string> = { timeFrame: 'monthly' };
+    if (this.startDate) params['startDate'] = this.startDate;
+    if (this.endDate) params['endDate'] = this.endDate;
 
     // Call admin analytics API for revenue report
-    this.http.get<any>(`${this.apiUrl}/admin/analytics/revenue`, { params }).subscribe({
+    this.requests.add(this.http.get<RevenueReportResponse>(`${this.apiUrl}/admin/analytics/revenue`, { params }).subscribe({
       next: (response) => {
-        // Map the revenueByBranch data to the format we need
+        this.monthly = this.selectedBranch
+          ? response.revenueByBranch?.find(b => b.maChiNhanh.trim() === this.selectedBranch.trim())?.monthly ?? []
+          : response.revenueByPeriod;
+        this.revenueReports = [];
         if (response.revenueByBranch) {
-          let reports = response.revenueByBranch.map((b: any) => ({
+          let reports = response.revenueByBranch.map(b => ({
             MaChiNhanh: b.maChiNhanh?.trim(),
             TenChiNhanh: b.tenChiNhanh,
             TotalRevenue: b.revenue || 0,
-            TransactionCount: Math.round(b.revenue / 200000) || 0, // Estimate based on avg transaction
-            AverageTransactionValue: b.revenue > 0 ? 200000 : 0
+            TransactionCount: b.transactionCount,
+            AverageTransactionValue: b.transactionCount ? b.revenue / b.transactionCount : 0
           }));
 
           // Filter by selected branch if one is selected
@@ -87,10 +106,10 @@ export class RevenueReportComponent implements OnInit {
         this.loading = false;
       },
       error: (err) => {
-        console.error('Error loading revenue data:', err);
+        this.error = 'Không thể tải báo cáo doanh thu. Vui lòng thử lại.';
         this.loading = false;
       }
-    });
+    }));
 
     // Load top services with same filters
     let serviceParams: any = {};
@@ -98,7 +117,8 @@ export class RevenueReportComponent implements OnInit {
     if (this.endDate) serviceParams.endDate = this.endDate;
     if (this.selectedBranch) serviceParams.maChiNhanh = this.selectedBranch;
 
-    this.http.get<any>(`${this.apiUrl}/admin/analytics/top-services`, { params: serviceParams }).subscribe({
+    this.topServices = [];
+    this.requests.add(this.http.get<any>(`${this.apiUrl}/admin/analytics/top-services`, { params: serviceParams }).subscribe({
       next: (response) => {
         this.topServices = (response || []).map((s: any) => ({
           TenDichVu: s.tenDichVu,
@@ -107,7 +127,7 @@ export class RevenueReportComponent implements OnInit {
         }));
       },
       error: (err) => console.error('Error loading top services:', err)
-    });
+    }));
   }
 
   switchTab(tab: 'overview' | 'details' | 'monthly' | 'services') {
@@ -162,7 +182,7 @@ export class RevenueReportComponent implements OnInit {
   // Get maximum revenue for progress bar calculation
   getMaxRevenue(): number {
     if (this.revenueReports.length === 0) return 1;
-    return Math.max(...this.revenueReports.map(r => r.TotalRevenue || 0));
+    return Math.max(1, ...this.revenueReports.map(r => r.TotalRevenue || 0));
   }
 }
 

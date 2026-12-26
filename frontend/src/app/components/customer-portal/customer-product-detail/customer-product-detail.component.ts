@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
+import { NotificationService } from '../../../services/notification.service';
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
@@ -45,32 +48,46 @@ export class CustomerProductDetailComponent implements OnInit {
     isSubmittingReview = false;
     reviewSortBy: 'newest' | 'highest' | 'lowest' = 'newest';
 
-    // Notifications
-    showNotification = false;
-    notificationMessage = '';
-    notificationType: 'success' | 'error' | 'info' = 'success';
-
     // Share menu
     showShareMenu = false;
 
     constructor(
         private route: ActivatedRoute,
         private router: Router,
+        private notifications: NotificationService,
         private customerService: CustomerPortalService
     ) { }
 
+    private destroyRef = inject(DestroyRef);
+    private requests = new Subscription();
+
     ngOnInit(): void {
-        const productId = this.route.snapshot.paramMap.get('id');
-        if (productId) {
-            this.loadProduct(productId);
-            this.loadReviews(productId);
-            this.checkCanReview(productId);
-        }
+        this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+            const id = params.get('id');
+            if (!id) return;
+            this.requests.unsubscribe();
+            this.requests = new Subscription();
+            this.product = null;
+            this.reviews = null;
+            this.relatedProducts = [];
+            this.quantity = 1;
+            this.activeTab = 'description';
+            this.isSubmittingReview = false;
+            this.canReview = this.showReviewForm = this.showShareMenu = this.isZoomed = false;
+            this.reviewComment = this.cannotReviewReason = '';
+            this.reviewRating = 5;
+            this.isWishlisted = localStorage.getItem('petcarex-favorite-' + id) === 'true';
+            this.loadProduct(id);
+            this.loadReviews(id);
+            this.checkCanReview(id);
+        });
     }
+
+    ngOnDestroy(): void { this.requests.unsubscribe(); }
 
     loadProduct(id: string): void {
         this.isLoading = true;
-        this.customerService.getProductById(id).subscribe({
+        this.requests.add(this.customerService.getProductById(id).subscribe({
             next: (product) => {
                 this.product = product;
                 this.isLoading = false;
@@ -80,12 +97,12 @@ export class CustomerProductDetailComponent implements OnInit {
                 console.error('Error loading product:', err);
                 this.isLoading = false;
             },
-        });
+        }));
     }
 
     loadReviews(id: string): void {
         this.isLoadingReviews = true;
-        this.customerService.getProductReviews(id).subscribe({
+        this.requests.add(this.customerService.getProductReviews(id).subscribe({
             next: (reviews) => {
                 this.reviews = reviews;
                 this.isLoadingReviews = false;
@@ -94,11 +111,11 @@ export class CustomerProductDetailComponent implements OnInit {
                 console.error('Error loading reviews:', err);
                 this.isLoadingReviews = false;
             },
-        });
+        }));
     }
 
     loadRelatedProducts(category: string): void {
-        this.customerService
+        this.requests.add(this.customerService
             .getProducts({ loai: category, limit: 6 })
             .subscribe({
                 next: (response) => {
@@ -109,11 +126,11 @@ export class CustomerProductDetailComponent implements OnInit {
                 error: (err) => {
                     console.error('Error loading related products:', err);
                 },
-            });
+            }));
     }
 
     checkCanReview(id: string): void {
-        this.customerService.canReviewProduct(id).subscribe({
+        this.requests.add(this.customerService.canReviewProduct(id).subscribe({
             next: (result) => {
                 this.canReview = result.canReview;
                 this.cannotReviewReason = result.reason || '';
@@ -121,7 +138,7 @@ export class CustomerProductDetailComponent implements OnInit {
             error: (err) => {
                 console.error('Error checking review status:', err);
             },
-        });
+        }));
     }
 
     // Tab navigation
@@ -145,20 +162,6 @@ export class CustomerProductDetailComponent implements OnInit {
         this.isZoomed = false;
     }
 
-    // Handle broken images
-    onImageError(event: Event): void {
-        const img = event.target as HTMLImageElement;
-        img.style.display = 'none';
-        // Show placeholder instead
-        const parent = img.parentElement;
-        if (parent && !parent.querySelector('.image-placeholder')) {
-            const placeholder = document.createElement('div');
-            placeholder.className = 'image-placeholder';
-            placeholder.innerHTML = '<i class="fa-solid fa-box"></i>';
-            parent.appendChild(placeholder);
-        }
-    }
-
     // Quantity controls
     decreaseQuantity(): void {
         if (this.quantity > 1) {
@@ -174,9 +177,13 @@ export class CustomerProductDetailComponent implements OnInit {
 
     // Wishlist
     toggleWishlist(): void {
+        if (!this.product) return;
         this.isWishlisted = !this.isWishlisted;
+        const key = 'petcarex-favorite-' + this.product.maSanPham;
+        if (this.isWishlisted) localStorage.setItem(key, 'true');
+        else localStorage.removeItem(key);
         this.showNotificationMessage(
-            this.isWishlisted ? 'Đã thêm vào danh sách yêu thích' : 'Đã xóa khỏi danh sách yêu thích',
+            this.isWishlisted ? 'Đã đánh dấu yêu thích trên thiết bị này' : 'Đã bỏ đánh dấu yêu thích',
             'info'
         );
     }
@@ -192,16 +199,24 @@ export class CustomerProductDetailComponent implements OnInit {
         this.showShareMenu = false;
     }
 
-    copyLink(): void {
-        navigator.clipboard.writeText(window.location.href);
-        this.showNotificationMessage('Đã sao chép liên kết', 'success');
+    async copyLink(): Promise<void> {
+        try {
+            await navigator.clipboard.writeText(window.location.href);
+            this.notifications.success('Đã sao chép liên kết');
+        } catch {
+            this.notifications.error('Không thể sao chép. Hãy dùng địa chỉ trên trình duyệt.');
+        }
         this.showShareMenu = false;
     }
 
     // Add to cart
-    addToCart(): void {
+    addToCart(checkout = false): void {
         if (this.product) {
-            this.customerService.addToCart(this.product, this.quantity);
+            if (!this.customerService.addToCart(this.product, this.quantity)) {
+                this.notifications.warning('Số lượng trong giỏ vượt quá số sản phẩm còn lại.');
+                return;
+            }
+            if (checkout) this.goToCart();
             this.showNotificationMessage(
                 `Đã thêm ${this.quantity} "${this.product.tenSanPham}" vào giỏ hàng!`,
                 'success'
@@ -245,7 +260,7 @@ export class CustomerProductDetailComponent implements OnInit {
         if (!this.product) return;
 
         this.isSubmittingReview = true;
-        this.customerService
+        this.requests.add(this.customerService
             .submitReview(this.product.maSanPham, {
                 soSao: this.reviewRating,
                 nhanXet: this.reviewComment,
@@ -267,18 +282,12 @@ export class CustomerProductDetailComponent implements OnInit {
                     );
                     this.isSubmittingReview = false;
                 },
-            });
+            }));
     }
 
     // Navigation
     goBack(): void {
         this.router.navigate(['/customer/products']);
-    }
-
-    viewProduct(product: Product): void {
-        this.router.navigate(['/customer/products', product.maSanPham]);
-        // Reload component
-        setTimeout(() => window.location.reload(), 100);
     }
 
     goToCart(): void {
@@ -323,16 +332,7 @@ export class CustomerProductDetailComponent implements OnInit {
         return name.charAt(0).toUpperCase();
     }
 
-    getCartCount(): number {
-        return this.customerService.getCartCount();
-    }
-
     showNotificationMessage(message: string, type: 'success' | 'error' | 'info'): void {
-        this.notificationMessage = message;
-        this.notificationType = type;
-        this.showNotification = true;
-        setTimeout(() => {
-            this.showNotification = false;
-        }, 3000);
+        this.notifications.show(message, type);
     }
 }

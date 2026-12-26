@@ -1,3 +1,4 @@
+import { NotificationService } from '../../services/notification.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
@@ -8,8 +9,7 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-register',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.css']
+  templateUrl: './register.component.html'
 })
 export class RegisterComponent {
   form: any;
@@ -17,7 +17,7 @@ export class RegisterComponent {
   loading = false;
   error: string | null = null;
 
-  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
+  constructor(private fb: FormBuilder, private auth: AuthService, private router: Router, private notices: NotificationService) {
     this.form = this.fb.group({
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
@@ -75,7 +75,7 @@ export class RegisterComponent {
     this.auth.register({ full_name: name!, email: email!, username: username!, password: password! }).subscribe({
       next: () => { 
         this.loading = false; 
-        alert('Đăng ký thành công! Vui lòng đăng nhập.');
+        this.notices.success('Đăng ký thành công! Vui lòng đăng nhập.');
         this.router.navigate(['/auth/login']); 
       },
       error: (err) => { 

@@ -1,96 +1,69 @@
-<nav class="nav" role="navigation" aria-label="Main navigation">
-  <div class="nav-container">
-    <a class="brand" [routerLink]="isCustomer ? '/customer/products' : '/customers'">
-      <i class="fa-solid fa-paw"></i>
-      <span class="brand-text">PetCareX</span>
+<ng-template #menu>
+  <nav aria-label="Điều hướng chính">
+    <div class="brand-row">
+      <a class="brand wordmark" [routerLink]="auth.isStaff() ? '/customers' : '/customer/products'" (click)="close()">
+        <img src="/mark.svg" alt="" width="36" height="36">PetCareX
+      </a>
+      <button class="mobile icon" (click)="close()" aria-label="Đóng menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="links">
+      @let selected = active?.path;
+      @for (group of sections; track group.title) {
+        <h2>{{ group.title }}</h2>
+        @for (link of group.links; track link.path) {
+          <a class="destination" [routerLink]="link.path" [attr.aria-current]="link.path === selected ? 'page' : null" (click)="close()">
+            <i class="fa-solid fa-{{ link.icon }}"></i>{{ link.label }}
+            @if (link.path === '/customer/cart' && cart.getCartCount()) {
+              <span class="count">{{ cart.getCartCount() }}</span>
+            }
+          </a>
+        }
+      }
+    </div>
+    <div class="identity">
+      @if (auth.isAuthenticated()) {
+        <a class="user" routerLink="/auth/profile" (click)="close()">
+          <span class="avatar">{{ name.charAt(0).toUpperCase() }}</span>
+          <span class="who"><strong>{{ name }}</strong><small>Hồ sơ cá nhân</small></span>
+        </a>
+        <button class="icon" aria-label="Đăng xuất" title="Đăng xuất" (click)="auth.logout()"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+      } @else {
+        <a class="destination" routerLink="/auth/login">Đăng nhập</a>
+      }
+    </div>
+  </nav>
+</ng-template>
+<div class="desktop"><ng-container *ngTemplateOutlet="menu" /></div>
+<dialog #drawer class="drawer" aria-label="Menu" (click)="$event.target === drawer && close()">
+  @if (drawer.open) { <ng-container *ngTemplateOutlet="menu" /> }
+</dialog>
+<header>
+  <button class="mobile icon" (click)="drawer.showModal()" aria-label="Mở menu"><i class="fa-solid fa-bars"></i></button>
+  <span class="context">{{ auth.isStaff() ? 'Quản lý phòng khám' : 'Góc của bạn' }} <i class="fa-solid fa-chevron-right"></i></span>
+  <strong>{{ current }}</strong>
+  <button class="find" (click)="openSearch()" aria-label="Tìm trang" aria-keyshortcuts="Control+k Meta+k">
+    <i class="fa-solid fa-magnifying-glass"></i><span>Tìm trang</span><kbd>Ctrl K</kbd>
+  </button>
+  @if (auth.isStaff()) {
+    <a class="icon" aria-label="Xem lịch hẹn" title="Xem lịch hẹn" routerLink="/appointments"><i class="fa-regular fa-calendar"></i></a>
+  } @else {
+    <a class="icon" aria-label="Giỏ hàng" routerLink="/customer/cart"><i class="fa-solid fa-bag-shopping"></i>
+      @if (cart.getCartCount()) { <span class="count">{{ cart.getCartCount() }}</span> }
     </a>
-
-    <button class="nav-toggle" (click)="toggle()" [attr.aria-expanded]="isOpen" aria-controls="main-menu"
-      aria-label="Toggle navigation">
-      <i class="fa-solid" [ngClass]="isOpen ? 'fa-xmark' : 'fa-bars'"></i>
-    </button>
-
-    <div id="main-menu" class="nav-menu" [class.open]="isOpen">
-      <!-- If we're on an auth page, show a minimal nav with just Login -->
-      <ng-container *ngIf="isAuthRoute; else fullMenu">
-        <ul class="nav-list">
-          <li><a routerLink="/auth/login" (click)="close()"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a>
-          </li>
-        </ul>
-      </ng-container>
-
-      <ng-template #fullMenu>
-        <!-- STAFF/ADMIN MENU -->
-        <ul class="nav-list" *ngIf="isStaff">
-          <li><a routerLink="/customers" routerLinkActive="active" (click)="close()"><i class="fa-solid fa-users"></i>
-              Khách Hàng</a></li>
-          <li><a routerLink="/pets" routerLinkActive="active" (click)="close()"><i class="fa-solid fa-dog"></i> Thú
-              Cưng</a></li>
-          <li><a routerLink="/admin/staff" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-user-tie"></i> Nhân Viên</a></li>
-          <li class="dropdown" [class.open]="dropdownOpen">
-            <button class="dropdown-toggle" (click)="toggleDropdown()" type="button"><i
-                class="fa-solid fa-chart-line"></i> Báo Cáo</button>
-            <ul class="dropdown-menu">
-              <li><a routerLink="/customers/statistics" (click)="close()"><i class="fa-solid fa-users"></i> Thống Kê Khách Hàng</a></li>
-              <li><a routerLink="/admin/analytics" routerLinkActive="active" (click)="close()">Tổng Quát</a></li>
-              <li><a routerLink="/branch/revenue-reports" routerLinkActive="active" (click)="close()">Doanh Thu Chi
-                  Nhánh</a></li>
-              <li><a routerLink="/branch/service-offerings" routerLinkActive="active" (click)="close()">Dịch Vụ Chi
-                  Nhánh</a></li>
-              <li><a routerLink="/branch/inventory" routerLinkActive="active" (click)="close()">Quản Lý Kho</a></li>
-              <li><a routerLink="/admin/invoices" routerLinkActive="active" (click)="close()">Quản Lý Hóa Đơn</a></li>
-            </ul>
-          </li>
-          <li class="dropdown" [class.open]="doctorDropdownOpen">
-            <button class="dropdown-toggle" (click)="toggleDoctorDropdown()" type="button"><i
-                class="fa-solid fa-stethoscope"></i> Bác Sĩ</button>
-            <ul class="dropdown-menu">
-              <li><a routerLink="/doctor/examinations/search" routerLinkActive="active" (click)="close()">Tra cứu hồ sơ
-                  khám</a></li>
-              <li><a routerLink="/doctor/medicines/search" routerLinkActive="active" (click)="close()">Tra cứu thuốc</a>
-              </li>
-              <li><a routerLink="/doctor/examinations/new" routerLinkActive="active" (click)="close()">Tạo bệnh án
-                  mới</a></li>
-              <li><a routerLink="/doctor/prescriptions/new" routerLinkActive="active" (click)="close()">Kê toa</a></li>
-            </ul>
-          </li>
-          <li><a routerLink="/appointments" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-calendar-check"></i> Lịch</a></li>
-        </ul>
-
-        <!-- CUSTOMER MENU -->
-        <ul class="nav-list" *ngIf="isCustomer">
-          <li><a routerLink="/customer/products" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-shopping-bag"></i> Sản Phẩm</a></li>
-          <li><a routerLink="/customer/pets" routerLinkActive="active" (click)="close()"><i class="fa-solid fa-paw"></i>
-              Thú Cưng</a></li>
-          <li><a routerLink="/customer/appointments" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-calendar-check"></i> Đặt Lịch</a></li>
-          <li><a routerLink="/customer/doctors" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-user-doctor"></i> Bác Sĩ</a></li>
-          <li><a routerLink="/customer/history" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-clock-rotate-left"></i> Lịch Sử</a></li>
-          <li><a routerLink="/customer/cart" routerLinkActive="active" (click)="close()"><i
-                class="fa-solid fa-shopping-cart"></i> Giỏ Hàng</a></li>
-        </ul>
-
-        <ul class="nav-list nav-right">
-          <li *ngIf="!isAuthenticated"><a routerLink="/auth/login" (click)="close()"><i
-                class="fa-solid fa-right-to-bracket"></i> Đăng nhập</a></li>
-          <li *ngIf="!isAuthenticated"><a routerLink="/auth/register" (click)="close()"><i
-                class="fa-solid fa-user-plus"></i> Đăng ký</a></li>
-
-          <li *ngIf="isAuthenticated" class="dropdown" [class.open]="accountDropdownOpen">
-            <button class="dropdown-toggle" (click)="toggleAccountDropdown()" type="button"><i
-                class="fa-solid fa-user"></i> Tài khoản</button>
-            <ul class="dropdown-menu">
-              <li><a routerLink="/auth/profile" (click)="close()">Hồ sơ</a></li>
-              <li><a (click)="logout()">Đăng xuất</a></li>
-            </ul>
-          </li>
-        </ul>
-      </ng-template>
+  }
+  <a class="avatar" aria-label="Hồ sơ cá nhân" routerLink="/auth/profile">{{ name.charAt(0).toUpperCase() }}</a>
+</header>
+<dialog #finder class="finder" aria-label="Tìm trang" (click)="$event.target === finder && close()">
+  <div>
+    <div class="query">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input #search autofocus type="search" aria-label="Tên trang" placeholder="Tìm theo tên trang…" [value]="query" (input)="query = search.value" (keydown.enter)="firstResult()">
+      <button class="icon" (click)="close()" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="matches">
+      @for (link of results; track link.path) {
+        <a [routerLink]="link.path" class="destination" (click)="close()"><i class="fa-solid fa-{{ link.icon }}"></i>{{ link.label }}</a>
+      } @empty { <p>Không tìm thấy trang phù hợp.</p> }
     </div>
   </div>
-</nav>
+</dialog>

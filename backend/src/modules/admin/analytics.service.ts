@@ -92,11 +92,7 @@ export class AnalyticsService {
 
     // Revenue by branch (if not filtered by branch)
     // Note: HoaDon.MaChiNhanh may be NULL in seed data, so we need to get branch from NhanVien
-    let revenueByBranch: {
-      maChiNhanh: string;
-      tenChiNhanh: string;
-      revenue: number;
-    }[] | undefined = undefined;
+    let revenueByBranch: RevenueReportResponse['revenueByBranch'];
 
     if (!maChiNhanh) {
       // Load invoices with NhanVien relation to get branch info
@@ -122,6 +118,11 @@ export class AnalyticsService {
           maChiNhanh: branch.MaChiNhanh,
           tenChiNhanh: branch.TenChiNhanh,
           revenue: branchRevenue,
+          transactionCount: branchInvoices.length,
+          ...(timeFrame === RevenueTimeFrame.MONTHLY && {
+            monthly: this.groupRevenueByPeriod(branchInvoices, timeFrame)
+              .map(({ period, revenue }) => ({ period, revenue })),
+          }),
         };
       });
     }

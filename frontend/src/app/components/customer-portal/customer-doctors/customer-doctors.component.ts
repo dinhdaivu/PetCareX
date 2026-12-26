@@ -1,3 +1,5 @@
+import { Subscription } from 'rxjs';
+import { ModalFocusDirective } from '../../modal-focus.directive';
 import { calendarDate } from '../../../utils/calendar-date';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -7,7 +9,7 @@ import { CustomerPortalService, Doctor, DoctorSchedule } from '../../../services
 @Component({
     selector: 'app-customer-doctors',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [ModalFocusDirective, CommonModule, FormsModule],
     templateUrl: './customer-doctors.component.html',
     styleUrls: ['./customer-doctors.component.css'],
 })
@@ -16,7 +18,14 @@ export class CustomerDoctorsComponent implements OnInit {
     selectedDoctor: Doctor | null = null;
     schedules: DoctorSchedule[] = [];
     isLoading = false;
+    failed = false;
     selectedDate = '';
+    loadingSchedule = false;
+    scheduleFailed = false;
+    private scheduleRequest?: Subscription;
+
+    ngOnDestroy(): void { this.scheduleRequest?.unsubscribe(); }
+
 
     constructor(private customerService: CustomerPortalService) { }
 
@@ -26,6 +35,7 @@ export class CustomerDoctorsComponent implements OnInit {
     }
 
     loadDoctors(): void {
+        this.failed = false;
         this.isLoading = true;
         this.customerService.getDoctors().subscribe({
             next: (docs) => {
@@ -33,6 +43,7 @@ export class CustomerDoctorsComponent implements OnInit {
                 this.isLoading = false;
             },
             error: (err) => {
+                this.failed = true;
                 console.error('Error loading doctors:', err);
                 this.isLoading = false;
             },
@@ -47,12 +58,18 @@ export class CustomerDoctorsComponent implements OnInit {
     loadSchedule(): void {
         if (!this.selectedDoctor) return;
 
-        this.customerService.getDoctorSchedule(this.selectedDoctor.maNhanVien, this.selectedDate).subscribe({
+        this.scheduleRequest?.unsubscribe();
+        this.schedules = [];
+        this.loadingSchedule = true;
+        this.scheduleFailed = false;
+        this.scheduleRequest = this.customerService.getDoctorSchedule(this.selectedDoctor.maNhanVien, this.selectedDate).subscribe({
             next: (schedules) => {
                 this.schedules = schedules;
+                this.loadingSchedule = false;
             },
             error: (err) => {
-                console.error('Error loading schedule:', err);
+                this.loadingSchedule = false;
+                this.scheduleFailed = true;
                 this.schedules = [];
             },
         });
@@ -67,6 +84,7 @@ export class CustomerDoctorsComponent implements OnInit {
     }
 
     closeSchedule(): void {
+        this.scheduleRequest?.unsubscribe();
         this.selectedDoctor = null;
         this.schedules = [];
     }

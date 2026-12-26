@@ -1,3 +1,6 @@
+import { ConfirmationService } from '../../services/confirmation.service';
+import { NotificationService } from '../../services/notification.service';
+import { ModalFocusDirective } from '../modal-focus.directive';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -7,7 +10,7 @@ import { BranchService } from '../../services/branch.service';
 @Component({
   selector: 'app-employee-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [ModalFocusDirective, CommonModule, FormsModule, RouterModule],
   templateUrl: './employee-list.component.html',
   styleUrls: ['./employee-list.component.css'],
 })
@@ -44,6 +47,8 @@ export class EmployeeListComponent implements OnInit {
   Math = Math;
 
   constructor(
+    private confirmation: ConfirmationService,
+    private notificationService: NotificationService,
     private branchService: BranchService,
     private router: Router,
   ) { }
@@ -174,10 +179,7 @@ export class EmployeeListComponent implements OnInit {
     this.loadEmployees();
   }
 
-  // View employee details
-  viewEmployee(employeeId: string): void {
-    this.router.navigate(['/employees', employeeId]);
-  }
+  selectedEmployee: (typeof this.employees)[number] | null = null;
 
   // Edit employee
   editEmployee(employeeId: string): void {
@@ -186,17 +188,20 @@ export class EmployeeListComponent implements OnInit {
 
   // Delete employee
   deleteEmployee(employee: any): void {
-    if (confirm(`Bạn có chắc chắn muốn xóa nhân viên ${employee.HoTen}?`)) {
+    this.confirmation.confirm({
+      title: 'Xóa nhân viên', message: `Bạn có chắc chắn muốn xóa nhân viên ${employee.HoTen}?`, confirmText: 'Xóa'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
       this.branchService.deleteEmployee(employee.MaNhanVien).subscribe({
         next: () => {
-          alert('Xóa nhân viên thành công!');
+          this.notificationService.success('Xóa nhân viên thành công!');
           this.loadEmployees();
         },
         error: (err) => {
-          alert(err.error?.message || 'Không thể xóa nhân viên. Vui lòng thử lại.');
+          this.notificationService.error(err.error?.message || 'Không thể xóa nhân viên. Vui lòng thử lại.');
         },
       });
-    }
+    });
   }
 
   // Selection management
@@ -225,7 +230,7 @@ export class EmployeeListComponent implements OnInit {
   // Bulk assign branch
   bulkAssignBranch(): void {
     if (!this.bulkBranch) {
-      alert('Vui lòng chọn chi nhánh!');
+      this.notificationService.error('Vui lòng chọn chi nhánh!');
       return;
     }
 
@@ -237,14 +242,14 @@ export class EmployeeListComponent implements OnInit {
     // Execute all updates
     Promise.all(updateRequests.map((req) => req.toPromise()))
       .then(() => {
-        alert('Chuyển chi nhánh thành công!');
+        this.notificationService.success('Chuyển chi nhánh thành công!');
         this.selectedEmployees.clear();
         this.showBulkActions = false;
         this.bulkBranch = '';
         this.loadEmployees();
       })
       .catch((err) => {
-        alert('Lỗi: ' + (err?.error?.message || 'Không thể chuyển chi nhánh'));
+        this.notificationService.error('Lỗi: ' + (err?.error?.message || 'Không thể chuyển chi nhánh'));
       });
   }
 
@@ -277,7 +282,7 @@ export class EmployeeListComponent implements OnInit {
 
   // Get sort icon
   getSortIcon(field: string): string {
-    if (this.filter.sortBy !== field) return '↕️';
+    if (this.filter.sortBy !== field) return '↕';
     return this.filter.sortOrder === 'ASC' ? '↑' : '↓';
   }
 

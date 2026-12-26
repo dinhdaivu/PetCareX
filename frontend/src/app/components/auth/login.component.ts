@@ -8,26 +8,25 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.css']
+  templateUrl: './login.component.html'
 })
 export class LoginComponent {
   form: any;
 
+  showPassword = false;
   loading = false;
   error: string | null = null;
 
   constructor(private fb: FormBuilder, private auth: AuthService, private router: Router) {
     this.form = this.fb.group({
       username: ['', Validators.required],
-      password: ['', Validators.required],
-      remember: [false]
+      password: ['', Validators.required]
     });
   }
 
   submit() {
     if (this.form.invalid) {
-      this.error = 'Vui lòng điền đầy đủ thông tin';
+      this.error = null;
       Object.keys(this.form.controls).forEach(key => {
         this.form.get(key)?.markAsTouched();
       });

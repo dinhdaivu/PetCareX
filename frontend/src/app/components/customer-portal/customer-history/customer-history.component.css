@@ -1,7 +1,4 @@
-.history-page {
-    animation: fadeIn 0.3s ease;
-}
-
+@layer pages {
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -14,7 +11,7 @@
 
 .page-header h1 {
     font-size: 28px;
-    color: #fff;
+    color: var(--ink);
     margin: 0 0 8px;
     display: flex;
     align-items: center;
@@ -22,11 +19,11 @@
 }
 
 .page-header h1 i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .page-header p {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
     margin: 0 0 25px;
 }
 
@@ -37,8 +34,8 @@
 }
 
 .tabs button {
-    background: rgba(255, 255, 255, 0.1);
-    color: rgba(255, 255, 255, 0.7);
+    background: var(--soft);
+    color: var(--muted);
     border: none;
     padding: 12px 25px;
     border-radius: 25px;
@@ -50,19 +47,19 @@
 }
 
 .tabs button.active {
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     color: #fff;
 }
 
 .loading {
     text-align: center;
     padding: 40px;
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
 }
 
 .loading i {
     font-size: 30px;
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .orders-list {
@@ -72,9 +69,9 @@
 }
 
 .order-card {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     overflow: hidden;
 }
 
@@ -87,12 +84,12 @@
 }
 
 .order-id {
-    color: #f5a623;
+    color: var(--brand);
     font-weight: 700;
 }
 
 .order-date {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
     font-size: 13px;
 }
 
@@ -112,7 +109,7 @@
     display: flex;
     justify-content: space-between;
     padding: 8px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid var(--line);
 }
 
 .order-item:last-child {
@@ -120,17 +117,17 @@
 }
 
 .item-name {
-    color: #fff;
+    color: var(--ink);
     flex: 1;
 }
 
 .item-qty {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--muted);
     margin: 0 20px;
 }
 
 .item-price {
-    color: #f5a623;
+    color: var(--brand);
     font-weight: 600;
 }
 
@@ -139,12 +136,12 @@
     justify-content: space-between;
     padding: 15px 20px;
     background: rgba(0, 0, 0, 0.1);
-    color: #fff;
+    color: var(--ink);
     font-weight: 600;
 }
 
 .order-total .total {
-    color: #f5a623;
+    color: var(--brand);
     font-size: 18px;
 }
 
@@ -155,10 +152,10 @@
 }
 
 .pet-card {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
     border-radius: 12px;
     padding: 20px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--line);
     cursor: pointer;
     transition: all 0.3s ease;
     display: flex;
@@ -168,15 +165,14 @@
 }
 
 .pet-card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(245, 166, 35, 0.3);
+    border-color: rgba(8, 119, 96, 0.3);
 }
 
 .pet-icon {
     width: 60px;
     height: 60px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -184,7 +180,7 @@
 
 .pet-icon i {
     font-size: 25px;
-    color: #fff;
+    color: var(--ink);
 }
 
 .pet-info {
@@ -192,24 +188,24 @@
 }
 
 .pet-info h4 {
-    color: #fff;
+    color: var(--ink);
     margin: 0 0 5px;
 }
 
 .pet-info .breed {
-    color: #f5a623;
+    color: var(--brand);
     font-size: 13px;
 }
 
 .pet-info .details {
     display: block;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--muted);
     font-size: 12px;
     margin-top: 5px;
 }
 
 .view-btn {
-    background: rgba(255, 255, 255, 0.1);
+    background: var(--soft);
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -221,20 +217,20 @@
 }
 
 .view-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--soft);
 }
 
 .empty {
     text-align: center;
     padding: 60px;
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--muted);
 }
 
 .empty i {
     font-size: 50px;
     display: block;
     margin-bottom: 15px;
-    color: rgba(255, 255, 255, 0.2);
+    color: var(--muted);
 }
 
 /* Modal */
@@ -252,7 +248,7 @@
 }
 
 .modal-container {
-    background: #1a1a2e;
+    background: var(--card);
     border-radius: 16px;
     width: 100%;
     max-width: 600px;
@@ -265,12 +261,12 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 25px;
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     border-radius: 16px 16px 0 0;
 }
 
 .modal-header h2 {
-    color: #fff;
+    color: var(--ink);
     margin: 0;
     font-size: 18px;
     display: flex;
@@ -279,7 +275,7 @@
 }
 
 .close-btn {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--soft);
     border: none;
     color: #fff;
     width: 36px;
@@ -297,18 +293,18 @@
 }
 
 .history-section h3 {
-    color: #fff;
+    color: var(--ink);
     font-size: 16px;
     margin: 0 0 15px;
     display: flex;
     align-items: center;
     gap: 10px;
     padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--line);
 }
 
 .history-section h3 i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .history-list {
@@ -320,14 +316,14 @@
 .history-item {
     display: flex;
     gap: 15px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
     padding: 15px;
     border-radius: 10px;
 }
 
 .history-date {
     min-width: 80px;
-    color: #f5a623;
+    color: var(--brand);
     font-weight: 600;
     font-size: 13px;
 }
@@ -338,20 +334,20 @@
 
 .diagnosis,
 .symptoms {
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--muted);
     font-size: 13px;
     margin-bottom: 5px;
 }
 
 .diagnosis strong,
 .symptoms strong {
-    color: #fff;
+    color: var(--ink);
 }
 
 .doctor,
 .med-count,
 .med-total {
-    color: rgba(255, 255, 255, 0.6);
+    color: var(--muted);
     font-size: 12px;
     display: flex;
     align-items: center;
@@ -363,17 +359,17 @@
 }
 
 .med-total {
-    color: #f5a623;
+    color: var(--brand);
     font-weight: 600;
 }
 
 .no-data {
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--muted);
     font-style: italic;
 }
 
 .med-summary {
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--muted);
     font-size: 13px;
     margin-bottom: 10px;
 }
@@ -384,17 +380,17 @@
     gap: 8px;
     margin-top: 10px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid var(--line);
 }
 
 .medicine-item {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--muted);
     font-size: 13px;
     padding: 6px 10px;
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
     border-radius: 6px;
 }
 
@@ -405,17 +401,18 @@
 
 .med-name {
     flex: 1;
-    color: #fff;
+    color: var(--ink);
     font-weight: 500;
 }
 
 .med-qty {
-    color: #f5a623;
+    color: var(--brand);
     font-weight: 600;
 }
 
 .med-note {
-    color: rgba(255, 255, 255, 0.5);
+    color: var(--muted);
     font-style: italic;
     font-size: 12px;
+}
 }

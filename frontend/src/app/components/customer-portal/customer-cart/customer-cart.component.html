@@ -1,6 +1,6 @@
 <div class="cart-page">
     <div class="page-header">
-        <h1><i class="fa-solid fa-shopping-cart"></i> Giỏ Hàng</h1>
+        <h1><i class="fa-solid fa-shopping-cart"></i> Giỏ hàng</h1>
     </div>
 
     <!-- Order Success -->
@@ -34,17 +34,17 @@
                     <i *ngIf="!item.product.hinhAnh" class="fa-solid fa-box"></i>
                 </div>
                 <div class="item-info">
-                    <h4>{{ item.product.tenSanPham }}</h4>
+                    <a [routerLink]="['/customer/products', item.product.maSanPham]">{{ item.product.tenSanPham }}</a>
                     <span class="category">{{ item.product.loaiSanPham }}</span>
                 </div>
                 <div class="item-price">{{ formatPrice(item.product.giaTien) }}</div>
                 <div class="item-quantity">
-                    <button (click)="updateQuantity(item, -1)"><i class="fa-solid fa-minus"></i></button>
+                    <button aria-label="Giảm số lượng" [disabled]="item.quantity <= 1 || isPlacingOrder" (click)="updateQuantity(item, -1)"><i class="fa-solid fa-minus"></i></button>
                     <span>{{ item.quantity }}</span>
-                    <button (click)="updateQuantity(item, 1)"><i class="fa-solid fa-plus"></i></button>
+                    <button aria-label="Tăng số lượng" [disabled]="item.quantity >= item.product.tonKho || isPlacingOrder" (click)="updateQuantity(item, 1)"><i class="fa-solid fa-plus"></i></button>
                 </div>
                 <div class="item-total">{{ formatPrice(item.product.giaTien * item.quantity) }}</div>
-                <button class="remove-btn" (click)="removeItem(item)">
+                <button [attr.aria-label]="'Xóa ' + item.product.tenSanPham" [disabled]="isPlacingOrder" class="remove-btn" (click)="removeItem(item)">
                     <i class="fa-solid fa-trash"></i>
                 </button>
             </div>
@@ -52,14 +52,16 @@
 
         <!-- Cart Summary -->
         <div class="cart-summary" *ngIf="cartItems.length > 0">
+            <h2>Chi tiết đơn hàng</h2>
             <div class="summary-row total">
                 <span>Tổng cộng:</span>
-                <span class="total-price">{{ formatPrice(getTotal()) }}</span>
+                <span class="total-price" aria-live="polite">{{ formatPrice(getTotal()) }}</span>
             </div>
             <button class="checkout-btn" (click)="placeOrder()" [disabled]="isPlacingOrder">
                 <i class="fa-solid" [ngClass]="isPlacingOrder ? 'fa-spinner fa-spin' : 'fa-credit-card'"></i>
                 {{ isPlacingOrder ? 'Đang xử lý...' : 'Đặt hàng' }}
             </button>
+            <a routerLink="/customer/products">Tiếp tục mua sắm</a>
         </div>
     </div>
 </div>

@@ -1,3 +1,4 @@
+@layer pages {
 /* ========================================
    PetCareX Premium Pet Management Styles
    Modern Light Theme Experience
@@ -6,26 +7,14 @@
 /* CSS Custom Properties */
 :host {
     display: block;
-    --primary: #FF9F43;
-    --primary-light: #ffbe76;
-    --primary-dark: #ee8e2e;
-    --primary-glow: rgba(255, 159, 67, 0.35);
     --secondary: #6c5ce7;
     --secondary-light: #a29bfe;
     --accent-dog: #f39c12;
     --accent-cat: #9b59b6;
     --surface-color: #ffffff;
     --background-color: #f8fafc;
-    --text-primary: #1e293b;
-    --text-secondary: #64748b;
-    --text-muted: #94a3b8;
     --border-light: rgba(0, 0, 0, 0.06);
     --border-medium: rgba(0, 0, 0, 0.1);
-    --success: #10b981;
-    --warning: #f59e0b;
-    --danger: #ef4444;
-    --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
-    --card-shadow-hover: 0 20px 40px rgba(0, 0, 0, 0.1);
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
@@ -76,7 +65,7 @@
     left: 0;
     width: 120px;
     height: 2px;
-    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    background: var(--brand);
     border-radius: 2px;
 }
 
@@ -132,14 +121,13 @@
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    background: var(--brand);
     color: white;
-    box-shadow: 0 6px 20px var(--primary-glow);
+    box-shadow: var(--shadow);
 }
 
 .btn-primary:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 10px 30px var(--primary-glow);
+    box-shadow: var(--shadow);
 }
 
 .btn-outline {
@@ -154,7 +142,6 @@
     border-color: var(--primary);
     color: var(--primary);
     background: rgba(255, 159, 67, 0.06);
-    transform: translateY(-2px);
 }
 
 /* ========================================
@@ -165,7 +152,7 @@
     padding: 5rem 3rem;
     background: linear-gradient(165deg, #ffffff 0%, #fefefe 100%);
     border-radius: var(--radius-xl);
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -181,7 +168,7 @@
     left: 0;
     right: 0;
     height: 4px;
-    background: linear-gradient(90deg, var(--primary), var(--primary-light), var(--secondary-light));
+    background: var(--brand);
 }
 
 .empty-state-icon {
@@ -195,7 +182,7 @@
     margin-bottom: 2rem;
     color: var(--primary);
     font-size: 3.5rem;
-    box-shadow: 0 15px 35px rgba(255, 159, 67, 0.15);
+    box-shadow: var(--shadow);
     animation: iconFloat 3s ease-in-out infinite;
 }
 
@@ -243,7 +230,7 @@
     border-radius: var(--radius-xl);
     padding: 2rem;
     position: relative;
-    box-shadow: var(--card-shadow);
+    box-shadow: var(--shadow);
     transition: all var(--transition-normal);
     overflow: hidden;
     border: 1px solid var(--border-light);
@@ -256,7 +243,7 @@
     left: 0;
     right: 0;
     height: 5px;
-    background: linear-gradient(90deg, var(--primary), var(--primary-light));
+    background: var(--brand);
     opacity: 0;
     transition: opacity var(--transition-normal);
 }
@@ -278,8 +265,7 @@
 }
 
 .pet-card:hover {
-    transform: translateY(-10px);
-    box-shadow: var(--card-shadow-hover);
+    box-shadow: var(--shadow);
 }
 
 .pet-card:hover::before {
@@ -288,7 +274,7 @@
 
 .pet-card:hover::after {
     opacity: 1;
-    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    background: var(--brand);
 }
 
 /* Pet Header */
@@ -303,19 +289,15 @@
     width: 110px;
     height: 110px;
     border-radius: 50%;
-    background: linear-gradient(145deg, #f6f8fa 0%, #e9ecef 100%);
+    background: linear-gradient(145deg, #f6f8fa 0%, var(--line) 100%);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 1.2rem;
     position: relative;
     border: 4px solid white;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    box-shadow: var(--shadow);
     transition: all var(--transition-normal);
-}
-
-.pet-card:hover .pet-avatar {
-    transform: scale(1.05);
 }
 
 .pet-avatar::after {
@@ -530,4 +512,5 @@
         width: 100%;
         justify-content: center;
     }
+}
 }

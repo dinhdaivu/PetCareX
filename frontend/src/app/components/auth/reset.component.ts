@@ -8,8 +8,7 @@ import { AuthService } from '../../services/auth.service';
   selector: 'app-reset',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
-  templateUrl: './reset.component.html',
-  styleUrls: ['./reset.component.css']
+  templateUrl: './reset.component.html'
 })
 export class ResetComponent {
   form: any;

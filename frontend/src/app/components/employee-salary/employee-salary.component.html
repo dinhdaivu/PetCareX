@@ -1,7 +1,7 @@
 <div class="salary-container">
   <div class="header-section">
-    <h1><i class="fas fa-money-bill-wave"></i> Quản Lý Lương Nhân Viên</h1>
-    <p class="subtitle">Cập nhật, quản lý và phân tích lương nhân viên theo loại</p>
+    <h1><i class="fas fa-money-bill-wave"></i> Dự toán lương nhân viên</h1>
+    <p class="subtitle">Các thay đổi chỉ được lưu trên trình duyệt này. Bảng lương thực tế không thay đổi.</p>
   </div>
 
   <!-- Messages -->
@@ -16,44 +16,55 @@
   <div class="tabs-navigation">
     <button
       class="tab-button"
-      [class.active]="activeTab === 'update'"
+      [attr.aria-pressed]="activeTab === 'update'" [class.active]="activeTab === 'update'"
       (click)="switchTab('update')"
     >
-      <i class="fas fa-sync-alt"></i> Cập Nhật Lương
+      <i class="fas fa-sync-alt"></i> Theo loại nhân viên
     </button>
     <button
       class="tab-button"
-      [class.active]="activeTab === 'bulk'"
+      [attr.aria-pressed]="activeTab === 'bulk'" [class.active]="activeTab === 'bulk'"
       (click)="switchTab('bulk')"
     >
-      <i class="fas fa-layer-group"></i> Cập Nhật Hàng Loạt
+      <i class="fas fa-layer-group"></i> Hàng loạt
     </button>
     <button
       class="tab-button"
-      [class.active]="activeTab === 'history'"
+      [attr.aria-pressed]="activeTab === 'history'" [class.active]="activeTab === 'history'"
       (click)="switchTab('history')"
     >
-      <i class="fas fa-history"></i> Lịch Sử
+      <i class="fas fa-history"></i> Lịch sử
     </button>
     <button
       class="tab-button"
-      [class.active]="activeTab === 'statistics'"
+      [attr.aria-pressed]="activeTab === 'statistics'" [class.active]="activeTab === 'statistics'"
       (click)="switchTab('statistics')"
     >
-      <i class="fas fa-chart-bar"></i> Thống Kê
+      <i class="fas fa-chart-bar"></i> Thống kê
     </button>
   </div>
+
+  @if (!loadingStats && !hasSalaries && (activeTab === 'update' || activeTab === 'bulk')) {
+    <div class="card form-group">
+      <label for="assumed">Lương cơ sở giả định (đồng)</label>
+      <input type="number" id="assumed" class="form-input" min="1" [ngModel]="assumedSalary"
+        (ngModelChange)="setAssumedSalary($event)" aria-describedby="assumption-note">
+      <p id="assumption-note" class="subtitle">
+        Chưa đủ dữ liệu lương. Nhập một mức lương để tính thử cho tất cả nhân viên được chọn.
+      </p>
+    </div>
+  }
 
   <!-- UPDATE SALARY TAB -->
   <div *ngIf="activeTab === 'update'" class="tab-content">
     <div class="content-card">
-      <h2><i class="fas fa-edit"></i> Cập Nhật Lương Từng Loại</h2>
+      <h2><i class="fas fa-edit"></i> Dự toán theo loại nhân viên</h2>
 
       <form [formGroup]="updateForm" (ngSubmit)="submitSalaryUpdate()" class="salary-form">
         <div class="form-row">
           <div class="form-group">
-            <label>Loại Nhân Viên <span class="required">*</span></label>
-            <select
+            <label>Loại nhân viên <span class="required">*</span></label>
+            <select aria-label="Loại nhân viên"
               formControlName="selectedType"
               class="form-select"
               (change)="onUpdateFormChange()"
@@ -66,11 +77,11 @@
           </div>
 
           <div class="form-group">
-            <label>Mức Lương Mới <span class="required">*</span></label>
+            <label>Mức lương mới <span class="required">*</span></label>
             <input
               type="number"
               formControlName="newSalary"
-              placeholder="Nhập mức lương mới"
+              aria-label="Nhập mức lương mới" placeholder="Nhập mức lương mới"
               class="form-input"
               (change)="onUpdateFormChange()"
             />
@@ -79,8 +90,8 @@
 
         <div class="form-row">
           <div class="form-group full-width">
-            <label>Lý Do Cập Nhật</label>
-            <textarea
+            <label>Lý do cập nhật</label>
+            <textarea aria-label="Lý do cập nhật"
               formControlName="updateReason"
               placeholder="Nhập lý do cập nhật lương"
               class="form-textarea"
@@ -91,32 +102,32 @@
 
         <!-- Preview Section -->
         <div *ngIf="showUpdatePreview" class="preview-section">
-          <h3><i class="fas fa-eye"></i> Xem Trước</h3>
+          <h3><i class="fas fa-eye"></i> Xem trước</h3>
           <div class="preview-grid">
             <div class="preview-card">
-              <span class="label">Loại Nhân Viên:</span>
+              <span class="label">Loại nhân viên:</span>
               <span class="value">{{ previewUpdateData.loaiNhanVien }}</span>
             </div>
             <div class="preview-card">
-              <span class="label">Lương Cũ:</span>
+              <span class="label">{{ hasSalaries ? 'Lương cũ' : 'Lương giả định' }}</span>
               <span class="value">{{ formatCurrency(previewUpdateData.oldSalary) }}</span>
             </div>
             <div class="preview-card">
-              <span class="label">Lương Mới:</span>
+              <span class="label">Lương mới:</span>
               <span class="value">{{ formatCurrency(previewUpdateData.newSalary) }}</span>
             </div>
             <div class="preview-card">
-              <span class="label">Thay Đổi:</span>
+              <span class="label">Thay đổi:</span>
               <span class="value" [style.color]="getPercentageColor(previewUpdateData.percentageChange)">
-                +{{ previewUpdateData.percentageChange.toFixed(2) }}%
+                {{ previewUpdateData.percentageChange > 0 ? '+' : '' }}{{ previewUpdateData.percentageChange.toFixed(2) }}%
               </span>
             </div>
             <div class="preview-card">
-              <span class="label">Số Nhân Viên Ảnh Hưởng:</span>
+              <span class="label">Số nhân viên ảnh hưởng:</span>
               <span class="value">{{ previewUpdateData.affectedEmployees }}</span>
             </div>
             <div class="preview-card">
-              <span class="label">Tăng Tổng Lương:</span>
+              <span class="label">Chênh lệch tổng lương</span>
               <span class="value">{{ formatCurrency(previewUpdateData.totalBudgetIncrease) }}</span>
             </div>
           </div>
@@ -127,16 +138,16 @@
             type="button"
             class="btn btn-secondary"
             (click)="previewSalaryUpdate()"
-            [disabled]="!updateForm.valid || submitting"
+            [disabled]="(!hasSalaries && (assumedSalary || 0) <= 0) || !updateForm.valid || submitting"
           >
-            <i class="fas fa-eye"></i> Xem Trước
+            <i class="fas fa-eye"></i> Xem trước
           </button>
           <button
             type="submit"
             class="btn btn-primary"
             [disabled]="!showUpdatePreview || submitting"
           >
-            <i class="fas fa-save"></i> {{ submitting ? 'Đang lưu...' : 'Cập Nhật Lương' }}
+            <i class="fas fa-save"></i> {{ submitting ? 'Đang lưu...' : 'Lưu dự toán' }}
           </button>
         </div>
       </form>
@@ -146,13 +157,13 @@
   <!-- BULK UPDATE TAB -->
   <div *ngIf="activeTab === 'bulk'" class="tab-content">
     <div class="content-card">
-      <h2><i class="fas fa-layer-group"></i> Cập Nhật Lương Tập Thể</h2>
+      <h2><i class="fas fa-layer-group"></i> Dự toán cho nhiều nhân viên</h2>
 
       <form [formGroup]="bulkForm" (ngSubmit)="submitBulkUpdate()" class="salary-form">
         <div class="form-row">
           <div class="form-group">
-            <label>Loại Nhân Viên</label>
-            <select
+            <label>Loại nhân viên</label>
+            <select aria-label="Loại nhân viên"
               formControlName="bulkType"
               class="form-select"
               (change)="onBulkFormChange()"
@@ -165,11 +176,11 @@
           </div>
 
           <div class="form-group">
-            <label>Phần Trăm Tăng <span class="required">*</span></label>
+            <label>Phần trăm tăng <span class="required">*</span></label>
             <input
               type="number"
               formControlName="percentageIncrease"
-              placeholder="VD: 10"
+              aria-label="Phần trăm tăng" placeholder="VD: 10"
               class="form-input"
               (change)="onBulkFormChange()"
             />
@@ -179,8 +190,8 @@
 
         <div class="form-row">
           <div class="form-group full-width">
-            <label>Lý Do Cập Nhật</label>
-            <textarea
+            <label>Lý do cập nhật</label>
+            <textarea aria-label="Lý do cập nhật"
               formControlName="bulkReason"
               placeholder="Nhập lý do cập nhật lương hàng loạt"
               class="form-textarea"
@@ -193,14 +204,14 @@
         <div class="filter-section">
           <button type="button" class="toggle-filters" (click)="toggleAdvancedFilters()">
             <i [class]="showAdvancedFilters ? 'fas fa-chevron-up' : 'fas fa-chevron-down'"></i>
-            Bộ Lọc Nâng Cao
+            Bộ lọc nâng cao
           </button>
 
           <div *ngIf="showAdvancedFilters" class="advanced-filters">
             <div class="form-row">
               <div class="form-group">
-                <label>Lương Tối Thiểu</label>
-                <input
+                <label>Lương tối thiểu</label>
+                <input aria-label="Lương tối thiểu"
                   type="number"
                   formControlName="minSalary"
                   placeholder="0"
@@ -208,8 +219,8 @@
                 />
               </div>
               <div class="form-group">
-                <label>Lương Tối Đa</label>
-                <input
+                <label>Lương tối đa</label>
+                <input aria-label="Lương tối đa"
                   type="number"
                   formControlName="maxSalary"
                   placeholder="100000000"
@@ -222,32 +233,33 @@
 
         <!-- Preview Section -->
         <div *ngIf="showBulkPreview" class="preview-section">
-          <h3><i class="fas fa-eye"></i> Xem Trước Cập Nhật Hàng Loạt</h3>
+          <h3><i class="fas fa-eye"></i> Xem trước cập nhật hàng loạt</h3>
 
           <div class="summary-stats">
             <div class="stat-card">
-              <span class="label">Tổng Nhân Viên Ảnh Hưởng:</span>
+              <span class="label">Tổng nhân viên ảnh hưởng:</span>
               <span class="value">{{ previewBulkData.affectedEmployees }}</span>
             </div>
             <div class="stat-card">
-              <span class="label">Phần Trăm Tăng:</span>
+              <span class="label">Phần trăm tăng:</span>
               <span class="value">{{ previewBulkData.percentageIncrease }}%</span>
             </div>
             <div class="stat-card">
-              <span class="label">Tổng Tăng Lương:</span>
+              <span class="label">Tổng tăng lương:</span>
               <span class="value">{{ formatCurrency(previewBulkData.totalBudgetIncrease) }}</span>
             </div>
           </div>
 
+          <div class="table-responsive">
           <table class="preview-table">
             <thead>
               <tr>
-                <th>Loại Nhân Viên</th>
-                <th>Số Lượng</th>
-                <th>Lương Cũ</th>
-                <th>Lương Mới</th>
+                <th>Loại nhân viên</th>
+                <th>Số lượng</th>
+                <th>Lương cũ</th>
+                <th>Lương mới</th>
                 <th>Tăng/Người</th>
-                <th>Tăng Tổng</th>
+                <th>Tăng tổng</th>
               </tr>
             </thead>
             <tbody>
@@ -262,22 +274,23 @@
             </tbody>
           </table>
         </div>
+        </div>
 
         <div class="button-group">
           <button
             type="button"
             class="btn btn-secondary"
             (click)="previewBulkUpdate()"
-            [disabled]="!bulkForm.valid || submitting"
+            [disabled]="(!hasSalaries && (assumedSalary || 0) <= 0) || !bulkForm.valid || submitting"
           >
-            <i class="fas fa-eye"></i> Xem Trước
+            <i class="fas fa-eye"></i> Xem trước
           </button>
           <button
             type="submit"
             class="btn btn-primary"
             [disabled]="!showBulkPreview || submitting"
           >
-            <i class="fas fa-save"></i> {{ submitting ? 'Đang lưu...' : 'Cập Nhật Tất Cả' }}
+            <i class="fas fa-save"></i> {{ submitting ? 'Đang lưu...' : 'Lưu dự toán' }}
           </button>
         </div>
       </form>
@@ -288,20 +301,20 @@
   <div *ngIf="activeTab === 'history'" class="tab-content">
     <div class="content-card">
       <div class="history-header">
-        <h2><i class="fas fa-history"></i> Lịch Sử Cập Nhật Lương</h2>
+        <h2><i class="fas fa-history"></i> Lịch sử cập nhật lương</h2>
         <div class="history-actions">
           <button class="btn btn-secondary" (click)="exportHistory()" [disabled]="salaryHistory.length === 0">
             <i class="fas fa-download"></i> Xuất
           </button>
           <button class="btn btn-danger" (click)="clearHistory()" [disabled]="salaryHistory.length === 0">
-            <i class="fas fa-trash"></i> Xóa Tất Cả
+            <i class="fas fa-trash"></i> Xóa tất cả
           </button>
         </div>
       </div>
 
       <div *ngIf="salaryHistory.length === 0" class="empty-state">
         <i class="fas fa-inbox"></i>
-        <p>Chưa có lịch sử cập nhật lương</p>
+        <p>Chưa có dự toán đã lưu</p>
       </div>
 
       <div *ngIf="salaryHistory.length > 0" class="history-list" #historyContainer>
@@ -323,19 +336,19 @@
 
           <div class="history-details">
             <div class="detail-row">
-              <span class="label">Lương Cũ:</span>
+              <span class="label">{{ hasSalaries ? 'Lương cũ' : 'Lương giả định' }}</span>
               <span class="value">{{ formatCurrency(item.oldSalary) }}</span>
             </div>
             <div class="detail-row">
-              <span class="label">Lương Mới:</span>
+              <span class="label">Lương mới:</span>
               <span class="value">{{ formatCurrency(item.newSalary) }}</span>
             </div>
             <div class="detail-row">
-              <span class="label">Nhân Viên Ảnh Hưởng:</span>
+              <span class="label">Nhân viên ảnh hưởng:</span>
               <span class="value">{{ item.affectedEmployees }} người</span>
             </div>
             <div class="detail-row">
-              <span class="label">Lý Do:</span>
+              <span class="label">Lý do:</span>
               <span class="value">{{ item.reason || 'Không có ghi chú' }}</span>
             </div>
           </div>
@@ -351,7 +364,10 @@
       <p>Đang tải thống kê...</p>
     </div>
 
-    <div *ngIf="!loadingStats && statistics" class="statistics-content">
+    <div *ngIf="!loadingStats && statistics && !hasSalaries" class="alert alert-info">
+      Có {{ statistics.totalEmployees }} nhân viên. Chưa đủ dữ liệu lương để thống kê.
+    </div>
+    <div *ngIf="!loadingStats && statistics && hasSalaries" class="statistics-content">
       <!-- Summary Cards -->
       <div class="summary-cards">
         <div class="summary-card">
@@ -359,7 +375,7 @@
             <i class="fas fa-users"></i>
           </div>
           <div class="card-content">
-            <span class="label">Tổng Nhân Viên</span>
+            <span class="label">Tổng nhân viên</span>
             <span class="value">{{ statistics.totalEmployees }}</span>
           </div>
         </div>
@@ -369,7 +385,7 @@
             <i class="fas fa-money-bill-wave"></i>
           </div>
           <div class="card-content">
-            <span class="label">Tổng Lương</span>
+            <span class="label">Tổng lương</span>
             <span class="value">{{ formatCurrency(statistics.totalSalaryBudget) }}</span>
           </div>
         </div>
@@ -379,7 +395,7 @@
             <i class="fas fa-chart-line"></i>
           </div>
           <div class="card-content">
-            <span class="label">Lương Trung Bình</span>
+            <span class="label">Lương trung bình</span>
             <span class="value">{{ formatCurrency(statistics.averageSalary) }}</span>
           </div>
         </div>
@@ -389,7 +405,7 @@
             <i class="fas fa-star"></i>
           </div>
           <div class="card-content">
-            <span class="label">Lương Cao Nhất</span>
+            <span class="label">Lương cao nhất</span>
             <span class="value">{{ formatCurrency(statistics.highestSalary) }}</span>
           </div>
         </div>
@@ -397,40 +413,41 @@
 
       <!-- Statistics Table -->
       <div class="content-card">
-        <h2><i class="fas fa-table"></i> Thống Kê Theo Loại Nhân Viên</h2>
+        <h2><i class="fas fa-table"></i> Thống kê theo loại nhân viên</h2>
 
         <div class="sort-controls">
           <button
             class="sort-btn"
-            [class.active]="sortBy === 'type'"
+            [attr.aria-pressed]="sortBy === 'type'" [class.active]="sortBy === 'type'"
             (click)="changeSortOption('type')"
           >
             Loại {{ sortOrder === 'asc' ? '↑' : '↓' }}
           </button>
           <button
             class="sort-btn"
-            [class.active]="sortBy === 'salary'"
+            [attr.aria-pressed]="sortBy === 'salary'" [class.active]="sortBy === 'salary'"
             (click)="changeSortOption('salary')"
           >
             Lương {{ sortOrder === 'asc' ? '↑' : '↓' }}
           </button>
           <button
             class="sort-btn"
-            [class.active]="sortBy === 'count'"
+            [attr.aria-pressed]="sortBy === 'count'" [class.active]="sortBy === 'count'"
             (click)="changeSortOption('count')"
           >
-            Số Lượng {{ sortOrder === 'asc' ? '↑' : '↓' }}
+            Số lượng {{ sortOrder === 'asc' ? '↑' : '↓' }}
           </button>
         </div>
 
-        <table class="statistics-table">
+        <div class="table-responsive">
+          <table class="statistics-table">
           <thead>
             <tr>
-              <th>Loại Nhân Viên</th>
-              <th>Số Lượng</th>
-              <th>Lương Trung Bình</th>
-              <th>Tổng Lương</th>
-              <th>% Tổng Lương</th>
+              <th>Loại nhân viên</th>
+              <th>Số lượng</th>
+              <th>Lương trung bình</th>
+              <th>Tổng lương</th>
+              <th>% Tổng lương</th>
             </tr>
           </thead>
           <tbody>
@@ -453,17 +470,18 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
 
       <!-- Salary Comparison -->
       <div class="content-card">
-        <h2><i class="fas fa-compare"></i> So Sánh Lương Với Trung Bình</h2>
+        <h2><i class="fas fa-compare"></i> So sánh lương với trung bình</h2>
 
         <div class="search-box">
           <input
             type="text"
             [(ngModel)]="searchTerm"
-            placeholder="Tìm kiếm loại nhân viên..."
+            aria-label="Tìm kiếm loại nhân viên" placeholder="Tìm kiếm loại nhân viên..."
             class="form-input"
           />
         </div>
@@ -472,15 +490,15 @@
           <div *ngFor="let item of getFilteredComparisons()" class="comparison-card">
             <h3>{{ item[0] }}</h3>
             <div class="comparison-item">
-              <span class="label">Lương Hiện Tại:</span>
+              <span class="label">Lương hiện tại:</span>
               <span class="value">{{ formatCurrency(item[1].currentSalary) }}</span>
             </div>
             <div class="comparison-item">
-              <span class="label">Trung Bình Hệ Thống:</span>
+              <span class="label">Trung bình hệ thống:</span>
               <span class="value">{{ formatCurrency(item[1].systemAverage) }}</span>
             </div>
             <div class="comparison-item">
-              <span class="label">% Trung Bình:</span>
+              <span class="label">% Trung bình:</span>
               <span class="value" [style.color]="item[1].percentageOfAverage >= 100 ? '#27ae60' : '#e74c3c'">
                 {{ item[1].percentageOfAverage.toFixed(1) }}%
               </span>
@@ -495,15 +513,16 @@
 
       <!-- Salary Forecast -->
       <div class="content-card">
-        <h2><i class="fas fa-crystal-ball"></i> Dự Phóng Lương</h2>
+        <h2><i class="fas fa-crystal-ball"></i> Dự phóng lương</h2>
 
-        <table class="forecast-table">
+        <div class="table-responsive">
+          <table class="forecast-table">
           <thead>
             <tr>
               <th>Tháng</th>
-              <th>Dự Kiến Tổng Lương</th>
-              <th>Dự Kiến Số Nhân Viên</th>
-              <th>Lương Trung Bình Dự Kiến</th>
+              <th>Dự kiến tổng lương</th>
+              <th>Dự kiến số nhân viên</th>
+              <th>Lương trung bình dự kiến</th>
             </tr>
           </thead>
           <tbody>
@@ -515,6 +534,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   </div>

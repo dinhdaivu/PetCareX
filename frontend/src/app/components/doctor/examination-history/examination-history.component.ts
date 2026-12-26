@@ -15,6 +15,7 @@ export class ExaminationHistoryComponent implements OnInit {
   histories: any[] = [];
   maThuCung: number = 0;
   isLoading = false;
+  failed = false;
 
   constructor(
     private doctorService: DoctorService,
@@ -31,6 +32,7 @@ export class ExaminationHistoryComponent implements OnInit {
   }
 
   loadExaminationHistory(): void {
+    this.failed = false;
     this.isLoading = true;
     this.doctorService.getPetExaminationHistory(this.maThuCung).subscribe({
       next: (response: any[]) => {
@@ -40,7 +42,7 @@ export class ExaminationHistoryComponent implements OnInit {
       error: (error: any) => {
         console.error('Error loading examination history:', error);
         this.isLoading = false;
-        alert('Failed to load examination history');
+        this.failed = true;
       },
     });
   }

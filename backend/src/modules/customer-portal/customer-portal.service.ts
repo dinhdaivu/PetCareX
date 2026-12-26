@@ -268,13 +268,12 @@ export class CustomerPortalService {
         // Get doctor info for default schedule
         const doctor = await this.doctorRepo.findOne({ where: { MaNhanVien: maBacSi } });
 
-        // Get all appointments for the doctor (any status to show schedule)
+        // The customer calendar only needs busy times, never another patient’s details.
         const appointmentQuery = this.appointmentRepo
             .createQueryBuilder('apt')
-            .leftJoinAndSelect('apt.BacSi', 'bs')
-            .leftJoinAndSelect('apt.ThuCung', 'tc')
-            .leftJoinAndSelect('apt.KhachHang', 'kh')
-            .where('apt.MaBacSi = :maBacSi', { maBacSi });
+            .select(['apt.NgayHen', 'apt.GioBatDau', 'apt.GioHen', 'apt.GioKetThuc'])
+            .where('apt.MaBacSi = :maBacSi', { maBacSi })
+            .andWhere('(apt.TrangThai IS NULL OR apt.TrangThai <> :cancelled)', { cancelled: 'Đã hủy' });
 
         if (date) {
             appointmentQuery.andWhere('apt.NgayHen = :date', { date });
@@ -301,18 +300,9 @@ export class CustomerPortalService {
 
         const appointmentSchedules = appointments.map((apt) => ({
             type: 'appointment',
-            maLichHen: apt.MaLichHen,
             ngayLamViec: apt.NgayHen,
             gioBatDau: apt.GioBatDau || apt.GioHen,
             gioKetThuc: apt.GioKetThuc,
-            trangThai: apt.TrangThai,
-            petName: apt.ThuCung?.TenThuCung,
-            customerName: apt.KhachHang?.HoTen,
-            ghiChu: apt.GhiChu,
-            bacSi: {
-                maNhanVien: apt.BacSi?.MaNhanVien,
-                hoTen: apt.BacSi?.HoTen,
-            },
         }));
 
         // If no schedules or appointments exist, return a default schedule for the selected date

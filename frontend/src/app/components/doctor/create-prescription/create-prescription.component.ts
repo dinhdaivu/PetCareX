@@ -1,3 +1,4 @@
+import { NotificationService } from '../../../services/notification.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -46,6 +47,7 @@ export class CreatePrescriptionComponent implements OnInit {
   totalAmount: number = 0;
 
   constructor(
+    private notificationService: NotificationService,
     private doctorService: DoctorService,
     private petService: PetService,
     private router: Router,
@@ -154,7 +156,7 @@ export class CreatePrescriptionComponent implements OnInit {
 
   addPrescriptionItem(): void {
     if (!this.newPrescriptionItem.maThuoc || !this.newPrescriptionItem.soLuong) {
-      alert('Vui lòng chọn thuốc và nhập số lượng');
+      this.notificationService.error('Vui lòng chọn thuốc và nhập số lượng');
       return;
     }
 
@@ -204,12 +206,12 @@ export class CreatePrescriptionComponent implements OnInit {
 
   submitForm(): void {
     if (!this.prescriptionForm.maThuCung) {
-      alert('Vui lòng nhập mã thú cưng');
+      this.notificationService.error('Vui lòng nhập mã thú cưng');
       return;
     }
 
     if (this.prescriptionForm.chiTiets.length === 0) {
-      alert('Vui lòng thêm ít nhất một thuốc vào toa');
+      this.notificationService.error('Vui lòng thêm ít nhất một thuốc vào toa');
       return;
     }
 
@@ -233,7 +235,7 @@ export class CreatePrescriptionComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error creating prescription:', error);
-        alert('Lỗi: ' + (error.error?.message || 'Không thể kê toa'));
+        this.notificationService.error('Lỗi: ' + (error.error?.message || 'Không thể kê toa'));
         this.isSubmitting = false;
       },
     });

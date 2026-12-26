@@ -1,3 +1,6 @@
+import { Subscription } from 'rxjs';
+import { PaginationComponent } from '../pagination/pagination.component';
+import { ConfirmationService } from '../../services/confirmation.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -9,14 +12,14 @@ import { PaginatedResponse } from '../../models/customer.model';
 @Component({
   selector: 'app-pet-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: './pet-list.component.html',
-  styleUrls: ['./pet-list.component.css']
+  imports: [CommonModule, FormsModule, PaginationComponent],
+  templateUrl: './pet-list.component.html'
 })
 export class PetListComponent implements OnInit {
   pets: ThuCung[] = [];
   customerId?: number;
   customerName?: string;
+  private request?: Subscription;
   loading = false;
   error = '';
 
@@ -30,6 +33,7 @@ export class PetListComponent implements OnInit {
   searchKeyword = '';
 
   constructor(
+    private confirmation: ConfirmationService,
     private customerService: CustomerService,
     private router: Router,
     private route: ActivatedRoute
@@ -44,6 +48,8 @@ export class PetListComponent implements OnInit {
     // Load pets regardless of whether we have a customer ID or not
     this.loadPets();
   }
+
+  ngOnDestroy(): void { this.request?.unsubscribe(); }
 
   loadCustomerInfo(): void {
     if (!this.customerId) return;
@@ -60,6 +66,7 @@ export class PetListComponent implements OnInit {
   }
 
   loadPets(): void {
+    this.request?.unsubscribe();
     this.loading = true;
     this.error = '';
 
@@ -69,7 +76,7 @@ export class PetListComponent implements OnInit {
       ? this.customerService.getPets(this.customerId, this.currentPage, this.pageSize, this.searchKeyword)
       : this.customerService.getAllPets(this.currentPage, this.pageSize, this.searchKeyword);
 
-    petsObservable.subscribe({
+    this.request = petsObservable.subscribe({
       next: (response: PaginatedResponse<ThuCung>) => {
         this.pets = response.data;
         this.totalItems = response.total;
@@ -96,14 +103,6 @@ export class PetListComponent implements OnInit {
     }
   }
 
-  viewPet(petId: number): void {
-    // Find the pet to get its customer ID
-    const pet = this.pets.find(p => p.MaThuCung === petId);
-    const customerId = this.customerId || pet?.MaKhachHang;
-    if (customerId) {
-      this.router.navigate(['/customers', customerId, 'pets', petId, 'edit']);
-    }
-  }
 
   editPet(petId: number): void {
     // Find the pet to get its customer ID
@@ -118,7 +117,10 @@ export class PetListComponent implements OnInit {
     const customerId = this.customerId || pet.MaKhachHang;
     if (!customerId) return;
 
-    if (confirm(`Bạn có chắc chắn muốn xóa thú cưng "${pet.TenThuCung}"?`)) {
+    this.confirmation.confirm({
+      title: 'Xóa thú cưng', message: `Bạn có chắc chắn muốn xóa thú cưng "${pet.TenThuCung}"?`, confirmText: 'Xóa'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
       this.customerService.deletePet(customerId, pet.MaThuCung)
         .subscribe({
           next: () => {
@@ -129,40 +131,20 @@ export class PetListComponent implements OnInit {
             console.error('Error deleting pet:', err);
           }
         });
-    }
+    });
   }
 
   createPet(): void {
     // When viewing all pets, we can't create a new pet without a customer
     // Navigate to customer list instead
     if (!this.customerId) {
-      alert('Vui lòng chọn khách hàng trước khi thêm thú cưng.');
       this.router.navigate(['/customers']);
       return;
     }
     this.router.navigate(['/customers', this.customerId, 'pets', 'new']);
   }
 
-  backToCustomers(): void {
-    this.router.navigate(['/customers']);
-  }
 
-  getPaginationPages(): number[] {
-    const pages: number[] = [];
-    const maxPagesToShow = 5;
-    let startPage = Math.max(1, this.currentPage - Math.floor(maxPagesToShow / 2));
-    let endPage = Math.min(this.totalPages, startPage + maxPagesToShow - 1);
-
-    if (endPage - startPage < maxPagesToShow - 1) {
-      startPage = Math.max(1, endPage - maxPagesToShow + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
 
   getPetIcon(breedName?: string): string {
     if (!breedName) return 'fas fa-paw';
