@@ -143,6 +143,10 @@ export class AuthService {
     return this.http.post('http://localhost:3000/auth/forgot-password', { email });
   }
 
+  resetPassword(email: string, token: string, newPassword: string) {
+    return this.http.post('http://localhost:3000/auth/reset-password', { email, token, newPassword });
+  }
+
   // Decode JWT token to get payload
   private decodeToken(token: string): any {
     try {
