@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, Between } from 'typeorm';
+import { Repository } from 'typeorm';
 import { KhachHang } from '../../../entities/khach-hang.entity';
 import { KhachHangThanhVien } from '../../../entities/khach-hang-thanh-vien.entity';
 import { HoaDon } from '../../../entities/hoa-don.entity';
@@ -233,17 +233,18 @@ export class CustomerService {
         relations: ['KhachHang'],
       });
 
+      const purchases = await this.invoiceRepository
+        .createQueryBuilder('invoice')
+        .select('invoice.MaKhachHang', 'customerId')
+        .addSelect('MAX(invoice.NgayLap)', 'lastPurchase')
+        .where('invoice.MaKhachHang IS NOT NULL')
+        .groupBy('invoice.MaKhachHang')
+        .getRawMany<{ customerId: number; lastPurchase: Date | null }>();
+      const latest = new Map(purchases.map(row => [row.customerId, row.lastPurchase]));
       const inactiveCustomers: InactiveCustomerDto[] = [];
 
       for (const member of allMembers) {
-        const invoices = await this.invoiceRepository.find({
-          where: { MaKhachHang: member.MaKhachHang },
-          order: { NgayLap: 'DESC' },
-          take: 1,
-        });
-
-        const lastPurchaseDate = invoices.length > 0 ? invoices[0].NgayLap : null;
-
+        const lastPurchaseDate = latest.get(member.MaKhachHang);
         if (!lastPurchaseDate || lastPurchaseDate < cutoffDate) {
           const days = lastPurchaseDate
             ? Math.floor((new Date().getTime() - lastPurchaseDate.getTime()) / (1000 * 60 * 60 * 24))
@@ -277,22 +278,30 @@ export class CustomerService {
       const trends: { month: string; totalSpending: number; transactionCount: number }[] = [];
       const currentDate = new Date();
 
+      const year = currentDate.getFullYear();
+      const month = currentDate.getMonth();
+      const totals = await this.invoiceRepository
+        .createQueryBuilder('invoice')
+        .select('YEAR(invoice.NgayLap)', 'invoiceYear')
+        .addSelect('MONTH(invoice.NgayLap)', 'invoiceMonth')
+        .addSelect('SUM(invoice.TongTien)', 'amount')
+        .addSelect('COUNT(*)', 'transactions')
+        .where('invoice.NgayLap >= :start AND invoice.NgayLap < :end', {
+          start: new Date(Date.UTC(year, month - months + 1, 1)),
+          end: new Date(Date.UTC(year, month + 1, 1)),
+        })
+        .groupBy('YEAR(invoice.NgayLap)')
+        .addGroupBy('MONTH(invoice.NgayLap)')
+        .getRawMany<{ invoiceYear: number; invoiceMonth: number; amount: number; transactions: number }>();
+      const byMonth = new Map(totals.map(row => [`${row.invoiceMonth}/${row.invoiceYear}`, row]));
       for (let i = months - 1; i >= 0; i--) {
-        const startDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
-        const endDate = new Date(currentDate.getFullYear(), currentDate.getMonth() - i + 1, 0);
-
-        const invoices = await this.invoiceRepository.find({
-          where: {
-            NgayLap: Between(startDate, endDate),
-          },
-        });
-
-        const totalSpending = invoices.reduce((sum, inv) => sum + (inv.TongTien || 0), 0);
-
+        const date = new Date(year, month - i, 1);
+        const key = `${date.getMonth() + 1}/${date.getFullYear()}`;
+        const row = byMonth.get(key);
         trends.push({
-          month: `${startDate.getMonth() + 1}/${startDate.getFullYear()}`,
-          totalSpending,
-          transactionCount: invoices.length,
+          month: key,
+          totalSpending: Number(row?.amount ?? 0),
+          transactionCount: Number(row?.transactions ?? 0),
         });
       }
 

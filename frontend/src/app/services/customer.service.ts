@@ -102,23 +102,6 @@ export class CustomerService {
     return this.http.get<PaginatedResponse<ThuCung>>(`${environment.apiUrl}/api/pets/search`, { params });
   }
 
-  // Customer Statistics & Export
-  getCustomerStatistics(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/statistics`);
-  }
-
-  getInactiveCustomers(days: number = 30): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/inactive?days=${days}`);
-  }
-
-  getSpendingTrends(months: number = 12): Observable<any[]> {
-    return this.http.get<any[]>(`${this.apiUrl}/spending-trends?months=${months}`);
-  }
-
-  exportCustomersToCSV(): Observable<Blob> {
-    return this.http.get(`${this.apiUrl}/export-csv`, { responseType: 'blob' });
-  }
-
   // Pet Type & Breed endpoints
   getPetTypes(): Observable<any> {
     return this.http.get(`${this.apiUrl}/loai-thu-cung`);

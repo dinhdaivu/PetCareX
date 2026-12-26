@@ -1,8 +1,8 @@
-<div class="statistics-dashboard">
-  <div class="dashboard-header">
-    <h1><i class="fas fa-chart-bar"></i> Bảng Điều Khiển Thống Kê</h1>
+<div class="statistics-dashboard container">
+  <div class="dashboard-header header">
+    <h1><i class="fas fa-chart-bar"></i> Thống kê khách hàng</h1>
     <div class="header-actions">
-      <button class="btn btn-refresh" (click)="loadStatistics()" [disabled]="loading">
+      <button class="btn btn-refresh" aria-label="Tải lại thống kê" (click)="loadStatistics()" [disabled]="loading">
         <i class="fas fa-sync"></i>
       </button>
       <button class="btn btn-export" (click)="exportData()">
@@ -11,14 +11,13 @@
     </div>
   </div>
 
-  <div class="loading-spinner" *ngIf="loading">
-    <div class="spinner"></div>
+  <div class="loading-spinner loading" role="status" *ngIf="loading">
     <p>Đang tải dữ liệu...</p>
   </div>
 
-  <div class="error-message" *ngIf="error">
+  <div class="error-message error" role="alert" *ngIf="error">
     <i class="fas fa-exclamation-circle"></i> {{ error }}
-    <button class="close-btn" (click)="error = ''">×</button>
+    <button aria-label="Đóng" class="close-btn" (click)="error = ''">×</button>
   </div>
 
   <div class="stats-grid" *ngIf="!loading && statistics">
@@ -28,7 +27,7 @@
         <i class="fas fa-users"></i>
       </div>
       <div class="stat-content">
-        <p class="stat-label">Tổng Khách Hàng</p>
+        <p class="stat-label">Tổng thành viên</p>
         <h3 class="stat-value">{{ statistics.totalCustomers | number }}</h3>
       </div>
     </div>
@@ -39,19 +38,19 @@
         <i class="fas fa-money-bill-wave"></i>
       </div>
       <div class="stat-content">
-        <p class="stat-label">Tổng Chi Tiêu</p>
+        <p class="stat-label">Tổng chi tiêu</p>
         <h3 class="stat-value">{{ statistics.totalSpending | number:'0.0-0' }} đ</h3>
       </div>
     </div>
 
-    <!-- Top Spenders -->
+    <!-- Inactive members -->
     <div class="stat-card">
       <div class="stat-icon tiers">
-        <i class="fas fa-crown"></i>
+        <i class="fas fa-clock"></i>
       </div>
       <div class="stat-content">
-        <p class="stat-label">Top 10 Chi Tiêu Nhất</p>
-        <p class="stat-subtext">{{ statistics.topSpenders ? statistics.topSpenders.length : 0 }} khách hàng</p>
+        <p class="stat-label">Không mua trong 30 ngày</p>
+        <h3 class="stat-value">{{ inactiveCustomers.length | number }}</h3>
       </div>
     </div>
 
@@ -61,9 +60,9 @@
         <i class="fas fa-layer-group"></i>
       </div>
       <div class="stat-content">
-        <p class="stat-label">Phân Bố Hạng Thành Viên</p>
+        <p class="stat-label">Hạng thành viên</p>
         <div class="tier-mini" *ngIf="statistics.tierDistribution">
-          <span class="tier-item" *ngFor="let tier of getTierItems()">
+          <span class="tier-item" *ngFor="let tier of tierItems">
             <span class="tier-name">{{ tier.tier }}</span>
             <span class="tier-count">{{ tier.count }}</span>
           </span>
@@ -72,71 +71,61 @@
     </div>
   </div>
 
-  <div class="charts-section" *ngIf="!loading && statistics">
-    <!-- Tier Distribution Pie Chart -->
-    <div class="chart-card">
-      <h3><i class="fas fa-pie-chart"></i> Phân Bố Hạng Thành Viên</h3>
-      <div class="chart-placeholder">
-        <canvas id="tierChart" #tierChart></canvas>
-        <div class="chart-legend">
-          <div class="legend-item" *ngFor="let tier of getTierItems()">
-            <span class="legend-color" [style.backgroundColor]="getTierColor(tier.tier)"></span>
-            <span>{{ tier.tier }}: {{ tier.count }}</span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Spending Trends -->
-    <div class="chart-card">
-      <h3><i class="fas fa-line-chart"></i> Xu Hướng Chi Tiêu</h3>
-      <div class="chart-placeholder">
-        <canvas id="spendingChart" #spendingChart></canvas>
-      </div>
-    </div>
-  </div>
+  <section class="section table-wrapper" *ngIf="!loading && trends.length">
+    <h2 class="section-title">Chi tiêu trong 6 tháng gần đây</h2>
+    <table>
+      <thead><tr><th>Tháng</th><th>Số hóa đơn</th><th>Tổng chi tiêu</th></tr></thead>
+      <tbody>
+        <tr *ngFor="let trend of trends">
+          <td>{{ trend.month }}</td>
+          <td>{{ trend.transactionCount | number }}</td>
+          <td>{{ trend.totalSpending | number:'1.0-0' }} đ</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
 
   <!-- Inactive Customers -->
-  <div class="inactive-section" *ngIf="!loading && inactiveCustomers.length > 0">
-    <h2><i class="fas fa-clock"></i> Khách Hàng Không Hoạt Động</h2>
+  <div class="inactive-section section" *ngIf="!loading && inactiveCustomers.length > 0">
+    <h2><i class="fas fa-clock"></i> Khách hàng không hoạt động</h2>
     <div class="inactive-list">
       <div class="inactive-item" *ngFor="let customer of inactiveCustomers">
         <div class="customer-info">
           <h4>{{ customer.HoTen }}</h4>
-          <p>{{ customer.SoDienThoai }} | {{ customer.LastPurchaseDate | date:'dd/MM/yyyy' }}</p>
+          <p>{{ customer.SoDienThoai }}<span *ngIf="customer.lastPurchaseDate"> · {{ customer.lastPurchaseDate | date:'dd/MM/yyyy' }}</span></p>
         </div>
         <div class="days-inactive">
-          <span class="badge">{{ customer.DaysSinceLastPurchase }} ngày</span>
+          <span class="badge">{{ customer.lastPurchaseDate ? customer.daysSinceLastPurchase + ' ngày' : 'Chưa mua hàng' }}</span>
         </div>
       </div>
     </div>
   </div>
 
   <!-- Top Spenders -->
-  <div class="top-spenders-section" *ngIf="!loading && statistics?.topSpenders && (statistics?.topSpenders?.length ?? 0) > 0">
-    <h2><i class="fas fa-trophy"></i> Top 10 Khách Hàng Chi Tiêu Nhiều Nhất</h2>
+  <div class="top-spenders-section section table-wrapper" *ngIf="!loading && statistics?.topSpenders && (statistics?.topSpenders?.length ?? 0) > 0">
+    <h2><i class="fas fa-trophy"></i> 10 khách hàng chi tiêu nhiều nhất</h2>
     <table class="spenders-table">
       <thead>
         <tr>
           <th>Họ Tên</th>
           <th>Số Điện Thoại</th>
           <th>Hạng</th>
-          <th>Tổng Chi Tiêu</th>
+          <th>Tổng chi tiêu</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let spender of statistics?.topSpenders; let i = index">
-          <td>
+          <td data-label="Họ tên">
             <span class="rank">{{ i + 1 }}</span>
             {{ spender.HoTen }}
           </td>
-          <td>{{ spender.SoDienThoai }}</td>
-          <td>
-            <span class="tier-badge" [ngClass]="'tier-' + (spender.TenHang || 'bronze')">
-              {{ spender.TenHang || 'Bronze' }}
+          <td data-label="Điện thoại">{{ spender.SoDienThoai }}</td>
+          <td data-label="Hạng">
+            <span class="tier-badge">
+              {{ spender.TenHang || 'Cơ bản' }}
             </span>
           </td>
-          <td class="amount">{{ spender.TongChiTieu | number:'0.0-0' }} đ</td>
+          <td class="amount" data-label="Chi tiêu">{{ spender.TongChiTieu | number:'0.0-0' }} đ</td>
         </tr>
       </tbody>
     </table>

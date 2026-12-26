@@ -32,6 +32,7 @@
             <button class="dropdown-toggle" (click)="toggleDropdown()" type="button"><i
                 class="fa-solid fa-chart-line"></i> Báo Cáo</button>
             <ul class="dropdown-menu">
+              <li><a routerLink="/customers/statistics" (click)="close()"><i class="fa-solid fa-users"></i> Thống Kê Khách Hàng</a></li>
               <li><a routerLink="/admin/analytics" routerLinkActive="active" (click)="close()">Tổng Quát</a></li>
               <li><a routerLink="/branch/revenue-reports" routerLinkActive="active" (click)="close()">Doanh Thu Chi
                   Nhánh</a></li>
