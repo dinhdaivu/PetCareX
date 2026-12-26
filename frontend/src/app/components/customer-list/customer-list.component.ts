@@ -1,23 +1,26 @@
+import { ModalFocusDirective } from '../modal-focus.directive';
+import { PaginationComponent } from '../pagination/pagination.component';
+import { ConfirmationService } from '../../services/confirmation.service';
 import { environment } from '../../../environments/environment';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { CustomerService } from '../../services/customer.service';
 import { KhachHang, PaginatedResponse } from '../../models/customer.model';
 
 @Component({
   selector: 'app-customer-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [ModalFocusDirective, CommonModule, FormsModule, PaginationComponent],
   templateUrl: './customer-list.component.html',
   styleUrls: ['./customer-list.component.css']
 })
 export class CustomerListComponent implements OnInit, OnDestroy {
   customers: KhachHang[] = [];
+  private request?: Subscription;
   loading = false;
   error = '';
 
@@ -29,49 +32,40 @@ export class CustomerListComponent implements OnInit, OnDestroy {
 
   // Search
   searchKeyword = '';
-  private searchSubject = new Subject<string>();
-  private searchSubscription?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
 
-  // Math object for template
-  Math = Math;
 
   // Invoice Modal
   showInvoiceModal = false;
+  invoiceError = false;
+  private invoiceRequest?: Subscription;
   invoicesLoading = false;
   customerInvoices: any[] = [];
   selectedCustomerName = '';
 
   constructor(
+    private confirmation: ConfirmationService,
     private customerService: CustomerService,
     private router: Router,
     private http: HttpClient
   ) { }
 
   ngOnInit(): void {
-    this.setupDebouncedSearch();
     this.loadCustomers();
   }
 
   ngOnDestroy(): void {
-    this.searchSubscription?.unsubscribe();
-  }
-
-  private setupDebouncedSearch(): void {
-    this.searchSubscription = this.searchSubject
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged()
-      )
-      .subscribe(() => {
-        this.onSearch();
-      });
+    this.request?.unsubscribe();
+    clearTimeout(this.searchTimer);
+    this.invoiceRequest?.unsubscribe();
   }
 
   loadCustomers(): void {
+    this.request?.unsubscribe();
     this.loading = true;
     this.error = '';
 
-    this.customerService.getCustomers(this.currentPage, this.pageSize, this.searchKeyword)
+    this.request = this.customerService.getCustomers(this.currentPage, this.pageSize, this.searchKeyword)
       .subscribe({
         next: (response: PaginatedResponse<KhachHang>) => {
           this.customers = response.data;
@@ -88,10 +82,12 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   }
 
   onSearchInput(): void {
-    this.searchSubject.next(this.searchKeyword);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.onSearch(), 350);
   }
 
   onSearch(): void {
+    clearTimeout(this.searchTimer);
     this.currentPage = 1;
     this.loadCustomers();
   }
@@ -127,20 +123,22 @@ export class CustomerListComponent implements OnInit, OnDestroy {
     this.invoicesLoading = true;
     this.customerInvoices = [];
 
-    this.http.get<any>(`${environment.apiUrl}/admin/invoices?maKhachHang=${customer.MaKhachHang}&limit=50`)
+    this.invoiceError = false;
+    this.invoiceRequest = this.http.get<any>(`${environment.apiUrl}/admin/invoices?maKhachHang=${customer.MaKhachHang}&limit=50`)
       .subscribe({
         next: (response) => {
           this.customerInvoices = response.invoices || [];
           this.invoicesLoading = false;
         },
         error: (err) => {
-          console.error('Error loading invoices:', err);
+          this.invoiceError = true;
           this.invoicesLoading = false;
         }
       });
   }
 
   closeInvoiceModal(): void {
+    this.invoiceRequest?.unsubscribe();
     this.showInvoiceModal = false;
     this.customerInvoices = [];
     this.selectedCustomerName = '';
@@ -167,7 +165,10 @@ export class CustomerListComponent implements OnInit, OnDestroy {
   }
 
   deleteCustomer(customer: KhachHang): void {
-    if (confirm(`Bạn có chắc chắn muốn xóa khách hàng "${customer.HoTen}"?`)) {
+    this.confirmation.confirm({
+      title: 'Xóa khách hàng', message: `Bạn có chắc chắn muốn xóa khách hàng "${customer.HoTen}"?`, confirmText: 'Xóa'
+    }).subscribe(confirmed => {
+      if (!confirmed) return;
       this.customerService.deleteCustomer(customer.MaKhachHang)
         .subscribe({
           next: () => {
@@ -178,44 +179,11 @@ export class CustomerListComponent implements OnInit, OnDestroy {
             console.error('Error deleting customer:', err);
           }
         });
-    }
+    });
   }
 
   createCustomer(): void {
     this.router.navigate(['/customers/new']);
-  }
-
-  getPaginationPages(): number[] {
-    const pages: number[] = [];
-    const maxPagesToShow = 5;
-    let startPage = Math.max(1, this.currentPage - Math.floor(maxPagesToShow / 2));
-    let endPage = Math.min(this.totalPages, startPage + maxPagesToShow - 1);
-
-    if (endPage - startPage < maxPagesToShow - 1) {
-      startPage = Math.max(1, endPage - maxPagesToShow + 1);
-    }
-
-    for (let i = startPage; i <= endPage; i++) {
-      pages.push(i);
-    }
-
-    return pages;
-  }
-
-  getTierIcon(tier?: string): string {
-    if (!tier) return 'fa-user';
-
-    const tierLower = tier.toLowerCase();
-    switch (tierLower) {
-      case 'cơ bản':
-        return 'fa-user';
-      case 'thân thiết':
-        return 'fa-heart';
-      case 'vip':
-        return 'fa-crown';
-      default:
-        return 'fa-user';
-    }
   }
 
   getTierClass(tier?: string): string {

@@ -1,0 +1,67 @@
+.directory .page-header, .directory .tools, .directory .tools label, .directory .person, .record-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.directory .page-header { justify-content: space-between; }
+.directory h1 span {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brand);
+  background: var(--tint);
+  border-radius: 20px;
+  padding: 5px 12px;
+  vertical-align: middle;
+  margin-left: 6px;
+  letter-spacing: 0;
+}
+.directory .card { padding: 0; }
+.directory .tools { padding: 18px 20px; flex-wrap: wrap; }
+.directory .tools label { margin-left: auto; color: var(--muted); font-size: 13px; }
+.directory select { padding-inline: 10px; }
+.directory .lookup { position: relative; flex: 1; max-width: 440px; min-width: 0; }
+.directory .lookup input { width: 100%; padding-inline: 40px; }
+.lookup > i, .lookup button { position: absolute; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.lookup > i { left: 15px; }
+.lookup button { right: 4px; background: none; border: none; padding: 10px; }
+.directory .records { border-radius: 0 0 16px 16px; overflow-x: auto; }
+.directory th { border-top: 1px solid var(--line); }
+.directory :is(td,th):first-child { padding-left: 20px; }
+.directory td { padding-block: 16px; }
+.directory strong { font-weight: 700; color: var(--ink); }
+.directory td:first-child { min-width: 175px; }
+.directory a, .directory small { display: block; color: var(--muted); text-decoration: none; font-size: 12px; margin-top: 2px; }
+.directory a:first-child { color: var(--text); font-size: 13px; }
+.directory a:hover { text-decoration: underline; color: var(--brand); }
+.directory .initial { border-radius: 50%; background: var(--tint); color: var(--deep); display: grid; place-items: center; font-weight: 750; font-size: 15px; width: 38px; height: 38px; flex-shrink: 0; }
+.directory tr:nth-child(3n+2) .initial { background: #fff0dc; color: #995220; }
+.directory tr:nth-child(3n) .initial { background: #ececfe; color: #545091; }
+.directory .tier { display: inline-block; border-radius: 24px; padding: 5px 10px; color: #536781; background: #eef3f9; white-space: nowrap; font-weight: 650; font-size: 12px; }
+.directory .tier-vip { background: #fff1ce; color: #865208; }
+.directory .tier-than-thiet { background: var(--tint); color: var(--deep); }
+.directory :is(td,th):last-child { text-align: right; padding-right: 20px; }
+.record-actions { gap: 2px; justify-content: flex-end; }
+.record-actions button { width: 33px; height: 36px; border-radius: 8px; border: none; background: none; color: #506969; }
+.record-actions button:hover { background: var(--tint); color: var(--deep); }
+.record-actions button:last-child { color: var(--danger); }
+.record-actions button:last-child:hover { background: #fff0ee; }
+.directory .notice { text-align: center; padding: 44px 20px; }
+.directory .notice button { margin: 14px auto; display: flex; }
+@media(max-width: 1200px) {
+  .directory td { padding-inline: 10px; }
+}
+@media(max-width: 860px) {
+  .directory .tools { padding: 14px; gap: 8px; }
+  .directory .lookup { max-width: none; }
+  .directory .tools label { justify-content: space-between; width: 100%; }
+  .directory .tools button { padding-inline: 9px; }
+  .directory :is(table,tbody,tr,td) { display: block; }
+  .directory thead { position: absolute; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden; }
+  .directory tr { border-top: 1px solid var(--line); padding: 16px; }
+  .directory td, .directory td:first-child, .directory td:last-child { border: 0; padding: 5px 0; overflow-wrap: anywhere; }
+  .directory td[data-label] { display: flex; justify-content: space-between; gap: 12px; text-align: right; }
+  .directory td[data-label]::before { content: attr(data-label); font-weight: 600; color: var(--muted); flex-shrink: 0; }
+  .record-actions { gap: 8px; margin-top: 6px; }
+  .record-actions button { width: 44px; height: 42px; background: var(--soft); }
+}

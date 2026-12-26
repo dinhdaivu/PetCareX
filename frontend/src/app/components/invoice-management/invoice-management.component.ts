@@ -1,7 +1,8 @@
+import { ModalFocusDirective } from '../modal-focus.directive';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import {
     InvoiceService,
@@ -14,7 +15,7 @@ import {
 @Component({
     selector: 'app-invoice-management',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [ModalFocusDirective, CommonModule, FormsModule],
     templateUrl: './invoice-management.component.html',
     styleUrls: ['./invoice-management.component.css']
 })
@@ -32,6 +33,8 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
     filters: InvoiceFilter = {
         page: 1,
         limit: 20,
+        status: '',
+        maChiNhanh: '',
         sortBy: 'NgayLap',
         sortOrder: 'DESC'
     };
@@ -47,6 +50,8 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
 
     // UI State
     loading = false;
+    failed = false;
+    private listRequest?: Subscription;
     detailLoading = false;
     showDetailModal = false;
     showStatusModal = false;
@@ -80,6 +85,7 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
             distinctUntilChanged(),
             takeUntil(this.destroy$)
         ).subscribe(search => {
+            if ((this.filters.search || '') === search) return;
             this.filters.search = search || undefined;
             this.filters.page = 1;
             this.loadInvoices();
@@ -112,7 +118,9 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
 
     loadInvoices(): void {
         this.loading = true;
-        this.invoiceService.getInvoices(this.filters)
+        this.failed = false;
+        this.listRequest?.unsubscribe();
+        this.listRequest = this.invoiceService.getInvoices(this.filters)
             .pipe(takeUntil(this.destroy$))
             .subscribe({
                 next: (response) => {
@@ -122,7 +130,7 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
                 },
                 error: (err) => {
                     console.error('Failed to load invoices:', err);
-                    this.showNotification('error', 'Không thể tải danh sách hóa đơn');
+                    this.failed = true;
                     this.loading = false;
                 }
             });
@@ -139,9 +147,12 @@ export class InvoiceManagementComponent implements OnInit, OnDestroy {
 
     clearFilters(): void {
         this.searchQuery = '';
+        this.searchSubject.next('');
         this.filters = {
             page: 1,
             limit: 20,
+            status: '',
+            maChiNhanh: '',
             sortBy: 'NgayLap',
             sortOrder: 'DESC'
         };

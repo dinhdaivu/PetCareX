@@ -3,14 +3,14 @@
     <div class="header-section">
         <div class="header-title">
             <i class="fa-solid fa-calendar-check"></i>
-            <h1>Lịch Hẹn Khám</h1>
+            <h1>Lịch hẹn khám</h1>
         </div>
         <div class="header-actions">
             <!-- Reminder Bell -->
-            <div class="reminder-bell" (click)="toggleReminders()">
+            <button aria-label="Nhắc lịch" [attr.aria-expanded]="showReminders" class="reminder-bell" (click)="toggleReminders()">
                 <i class="fa-solid fa-bell"></i>
                 <span class="badge" *ngIf="getUrgentCount() > 0">{{ getUrgentCount() }}</span>
-            </div>
+            </button>
             <button class="btn-primary" (click)="openWalkInForm()">
                 <i class="fa-solid fa-plus"></i> Tạo lịch trực tiếp
             </button>
@@ -18,14 +18,15 @@
     </div>
 
     <!-- Reminder Panel -->
-    <div class="reminder-panel" *ngIf="showReminders && upcomingAppointments.length > 0">
+    <div class="reminder-panel" *ngIf="showReminders">
         <div class="reminder-header">
             <i class="fa-solid fa-clock"></i>
-            <h3>Lịch Hẹn Sắp Tới</h3>
-            <button class="close-btn-sm" (click)="toggleReminders()">
+            <h3>Lịch hẹn sắp tới</h3>
+            <button class="close-btn-sm" aria-label="Đóng" (click)="toggleReminders()">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>
+        <p class="notice" *ngIf="!upcomingAppointments.length">Không có lịch hẹn sắp tới.</p>
         <div class="reminder-list">
             <div *ngFor="let apt of upcomingAppointments" class="reminder-item" [class.urgent]="apt.isUrgent">
                 <div class="reminder-time">
@@ -50,10 +51,10 @@
     <!-- View Toggle and Filters -->
     <div class="controls-section">
         <div class="view-toggle">
-            <button [class.active]="viewMode === 'list'" (click)="switchToListView()">
+            <button [attr.aria-pressed]="viewMode === 'list'" [class.active]="viewMode === 'list'" (click)="switchToListView()">
                 <i class="fa-solid fa-list"></i> Danh sách
             </button>
-            <button [class.active]="viewMode === 'calendar'" (click)="switchToCalendarView()">
+            <button [attr.aria-pressed]="viewMode === 'calendar'" [class.active]="viewMode === 'calendar'" (click)="switchToCalendarView()">
                 <i class="fa-solid fa-calendar"></i> Lịch
             </button>
         </div>
@@ -61,11 +62,11 @@
         <div class="filters-section" *ngIf="viewMode === 'list'">
             <div class="filter-group">
                 <label>Ngày</label>
-                <input type="date" [(ngModel)]="selectedDate" (change)="loadAppointments()" class="form-control" />
+                <input aria-label="Ngày" type="date" [(ngModel)]="selectedDate" (change)="loadAppointments()" class="form-control" />
             </div>
             <div class="filter-group">
                 <label>Trạng thái</label>
-                <select [(ngModel)]="statusFilter" (change)="loadAppointments()" class="form-control">
+                <select aria-label="Trạng thái" [(ngModel)]="statusFilter" (change)="loadAppointments()" class="form-control">
                     <option value="">Tất cả</option>
                     <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
                 </select>
@@ -79,11 +80,11 @@
     <!-- Calendar View -->
     <div class="calendar-view" *ngIf="viewMode === 'calendar'">
         <div class="calendar-header">
-            <button class="btn-nav" (click)="prevMonth()">
+            <button aria-label="Tháng trước" class="btn-nav" (click)="prevMonth()">
                 <i class="fa-solid fa-chevron-left"></i>
             </button>
             <h2>{{ formatMonthYear() }}</h2>
-            <button class="btn-nav" (click)="nextMonth()">
+            <button aria-label="Tháng sau" class="btn-nav" (click)="nextMonth()">
                 <i class="fa-solid fa-chevron-right"></i>
             </button>
         </div>
@@ -99,7 +100,7 @@
         </div>
 
         <div class="calendar-grid">
-            <div *ngFor="let day of calendarDays" class="calendar-day" [class.other-month]="!day.isCurrentMonth"
+            <button [attr.aria-label]="formatDate(day.date) + ', ' + day.appointments.length + ' lịch hẹn'" *ngFor="let day of calendarDays" class="calendar-day" [class.other-month]="!day.isCurrentMonth"
                 [class.today]="day.isToday"
                 [class.selected]="selectedCalendarDate && day.date.getTime() === selectedCalendarDate.getTime()"
                 [class.has-appointments]="day.appointments.length > 0" (click)="selectCalendarDate(day)">
@@ -113,7 +114,7 @@
                         +{{ day.appointments.length - 2 }} thêm
                     </div>
                 </div>
-            </div>
+            </button>
         </div>
 
         <!-- Selected Date Appointments -->
@@ -173,14 +174,14 @@
 
             <div class="appointment-status">
                 <select [ngModel]="apt.trangThai || 'Đang chờ'" (ngModelChange)="updateStatus(apt, $event)"
-                    class="status-select" [ngClass]="getStatusClass(apt.trangThai || 'Đang chờ')">
+                    aria-label="Cập nhật trạng thái lịch hẹn" class="status-select" [ngClass]="getStatusClass(apt.trangThai || 'Đang chờ')">
                     <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
                 </select>
             </div>
 
             <div class="appointment-actions">
                 <!-- Create Examination Button -->
-                <button class="btn-icon btn-exam" title="Tạo Hồ Sơ Khám" (click)="createExamination(apt)"
+                <button class="btn-icon btn-exam" title="Tạo hồ sơ khám" (click)="createExamination(apt)"
                     *ngIf="apt.trangThai !== 'Đã hủy'">
                     <i class="fa-solid fa-stethoscope"></i>
                 </button>
@@ -193,14 +194,14 @@
 </div>
 
 <!-- Walk-in Appointment Modal -->
-<div class="modal-overlay" *ngIf="showWalkInForm" (click)="closeWalkInForm()">
+<div class="modal-overlay" *ngIf="showWalkInForm" appModalFocus="closeWalkInForm" (keydown.escape)="closeWalkInForm()" (click)="closeWalkInForm()">
     <div class="modal-container" (click)="$event.stopPropagation()">
         <div class="modal-header">
             <div class="modal-title">
                 <i class="fa-solid fa-user-plus"></i>
-                <h2>Tạo Lịch Khám Trực Tiếp</h2>
+                <h2>Tạo lịch khám trực tiếp</h2>
             </div>
-            <button class="close-btn" (click)="closeWalkInForm()">
+            <button class="close-btn" aria-label="Đóng" (click)="closeWalkInForm()">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>
@@ -208,9 +209,9 @@
         <div class="modal-body">
             <!-- Pet ID Input -->
             <div class="form-group pet-search-container">
-                <label><i class="fa-solid fa-paw"></i> Mã Thú Cưng *</label>
+                <label><i class="fa-solid fa-paw"></i> Mã thú cưng *</label>
                 <div class="search-wrapper">
-                    <input type="number" [(ngModel)]="walkInForm.petId" placeholder="Nhập mã thú cưng (VD: 1, 2, 3...)"
+                    <input type="number" [(ngModel)]="walkInForm.petId" aria-label="Nhập mã thú cưng (VD: 1, 2, 3...)" placeholder="Nhập mã thú cưng (VD: 1, 2, 3...)"
                         class="form-control" [readonly]="walkInForm.selectedPet" autocomplete="off" />
                     <button *ngIf="!walkInForm.selectedPet && walkInForm.petId" type="button" class="btn-search"
                         (click)="lookupPetById()" [disabled]="isSearchingPets">
@@ -239,8 +240,8 @@
 
             <!-- Branch Selection -->
             <div class="form-group">
-                <label><i class="fa-solid fa-building"></i> Chi Nhánh *</label>
-                <select [(ngModel)]="walkInForm.maChiNhanh" (change)="onBranchChange()" class="form-control">
+                <label><i class="fa-solid fa-building"></i> Chi nhánh *</label>
+                <select aria-label="Chi nhánh" [(ngModel)]="walkInForm.maChiNhanh" (change)="onBranchChange()" class="form-control">
                     <option value="">-- Chọn chi nhánh --</option>
                     <option *ngFor="let branch of branches" [value]="branch.MaChiNhanh">
                         {{ branch.TenChiNhanh }}
@@ -250,8 +251,8 @@
 
             <!-- Service Selection -->
             <div class="form-group">
-                <label><i class="fa-solid fa-stethoscope"></i> Dịch Vụ</label>
-                <select [(ngModel)]="walkInForm.maDichVu" class="form-control" [disabled]="!walkInForm.maChiNhanh">
+                <label><i class="fa-solid fa-stethoscope"></i> Dịch vụ</label>
+                <select aria-label="Dịch vụ" [(ngModel)]="walkInForm.maDichVu" class="form-control" [disabled]="!walkInForm.maChiNhanh">
                     <option value="">-- Chọn dịch vụ --</option>
                     <option *ngFor="let service of services" [value]="service.MaDichVu">
                         {{ service.TenDichVu }}
@@ -261,8 +262,8 @@
 
             <!-- Doctor Selection -->
             <div class="form-group">
-                <label><i class="fa-solid fa-user-doctor"></i> Bác Sĩ Phụ Trách</label>
-                <select [(ngModel)]="walkInForm.maBacSi" class="form-control">
+                <label><i class="fa-solid fa-user-doctor"></i> Bác sĩ phụ trách</label>
+                <select aria-label="Bác sĩ phụ trách" [(ngModel)]="walkInForm.maBacSi" class="form-control">
                     <option value="">-- Chọn bác sĩ (tùy chọn) --</option>
                     <option *ngFor="let doctor of doctors" [value]="doctor.maNhanVien">
                         {{ doctor.hoTen }}
@@ -273,30 +274,30 @@
             <div class="form-row">
                 <div class="form-group">
                     <label><i class="fa-solid fa-calendar"></i> Ngày hẹn</label>
-                    <input type="date" [(ngModel)]="walkInForm.ngayHen" class="form-control" />
+                    <input aria-label="Ngày hẹn" type="date" [(ngModel)]="walkInForm.ngayHen" class="form-control" />
                 </div>
                 <div class="form-group">
                     <label><i class="fa-solid fa-clock"></i> Giờ bắt đầu</label>
-                    <input type="time" [(ngModel)]="walkInForm.gioBatDau" (change)="onStartTimeChange()"
+                    <input aria-label="Giờ bắt đầu" type="time" [(ngModel)]="walkInForm.gioBatDau" (change)="onStartTimeChange()"
                         class="form-control" />
                 </div>
                 <div class="form-group">
                     <label><i class="fa-solid fa-clock"></i> Giờ kết thúc</label>
-                    <input type="time" [(ngModel)]="walkInForm.gioKetThuc" class="form-control" readonly />
+                    <input aria-label="Giờ kết thúc" type="time" [(ngModel)]="walkInForm.gioKetThuc" class="form-control" readonly />
                 </div>
             </div>
 
             <div class="form-group">
                 <label><i class="fa-solid fa-flag"></i> Trạng thái</label>
-                <select [(ngModel)]="walkInForm.trangThai" class="form-control">
+                <select aria-label="Trạng thái" [(ngModel)]="walkInForm.trangThai" class="form-control">
                     <option *ngFor="let status of statusOptions" [value]="status">{{ status }}</option>
                 </select>
             </div>
 
             <!-- Notes/Reason Field -->
             <div class="form-group">
-                <label><i class="fa-solid fa-sticky-note"></i> Lý Do / Ghi Chú</label>
-                <textarea [(ngModel)]="walkInForm.ghiChu" placeholder="Nhập lý do khám hoặc ghi chú..."
+                <label><i class="fa-solid fa-sticky-note"></i> Lý do / Ghi chú</label>
+                <textarea aria-label="Lý do / Ghi chú" [(ngModel)]="walkInForm.ghiChu" placeholder="Nhập lý do khám hoặc ghi chú..."
                     class="form-control textarea" rows="3"></textarea>
             </div>
         </div>
@@ -305,10 +306,10 @@
             <button class="btn-cancel" (click)="closeWalkInForm()">
                 <i class="fa-solid fa-times"></i> Hủy
             </button>
-            <button class="btn-save" (click)="createWalkInAppointment()"
+            <button class="btn-save btn-primary" (click)="createWalkInAppointment()"
                 [disabled]="isCreating || !walkInForm.selectedPet">
                 <i class="fa-solid" [ngClass]="isCreating ? 'fa-spinner fa-spin' : 'fa-check'"></i>
-                {{ isCreating ? 'Đang tạo...' : 'Tạo Lịch Hẹn' }}
+                {{ isCreating ? 'Đang tạo...' : 'Tạo lịch hẹn' }}
             </button>
         </div>
     </div>

@@ -1,3 +1,4 @@
+import { NotificationService } from '../../services/notification.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -40,7 +41,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   Math = Math; // Expose Math object to template
 
-  constructor(private branchService: BranchService) { }
+  constructor(private notifications: NotificationService, private branchService: BranchService) { }
 
   ngOnInit() {
     this.loadInitialData();
@@ -101,7 +102,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
         error: (err) => {
           console.error('Error loading inventories:', err);
           this.loading = false;
-          this.showError('Lỗi tải danh sách kho hàng');
+          this.notifications.error('Lỗi tải danh sách kho hàng');
         }
       });
   }
@@ -114,7 +115,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
 
   onImport() {
     if (!this.importData.MaChiNhanh || !this.importData.MaSanPham || this.importData.SoLuong <= 0) {
-      this.showError('Vui lòng điền đầy đủ thông tin nhập kho');
+      this.notifications.error('Vui lòng điền đầy đủ thông tin nhập kho');
       return;
     }
 
@@ -123,12 +124,12 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.showSuccess('Nhập kho thành công');
+          this.notifications.success('Nhập kho thành công');
           this.importData = { MaChiNhanh: '', MaSanPham: '', SoLuong: 0, GhiChu: '' };
           this.loadInitialData();
         },
         error: (err) => {
-          this.showError('Nhập kho thất bại: ' + (err.error?.message || err.message));
+          this.notifications.error('Nhập kho thất bại: ' + (err.error?.message || err.message));
           this.loading = false;
         }
       });
@@ -136,7 +137,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
 
   onExport() {
     if (!this.exportData.MaChiNhanh || !this.exportData.MaSanPham || this.exportData.SoLuong <= 0) {
-      this.showError('Vui lòng điền đầy đủ thông tin xuất kho');
+      this.notifications.error('Vui lòng điền đầy đủ thông tin xuất kho');
       return;
     }
 
@@ -145,12 +146,12 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response) => {
-          this.showSuccess('Xuất kho thành công');
+          this.notifications.success('Xuất kho thành công');
           this.exportData = { MaChiNhanh: '', MaSanPham: '', SoLuong: 0, GhiChu: '' };
           this.loadInitialData();
         },
         error: (err) => {
-          this.showError('Xuất kho thất bại: ' + (err.error?.message || err.message));
+          this.notifications.error('Xuất kho thất bại: ' + (err.error?.message || err.message));
           this.loading = false;
         }
       });
@@ -158,7 +159,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
 
   performSearch() {
     if (!this.searchTerm.trim()) {
-      this.showError('Vui lòng nhập từ khóa tìm kiếm');
+      this.notifications.error('Vui lòng nhập từ khóa tìm kiếm');
       return;
     }
 
@@ -170,11 +171,11 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
           this.searchResults = data.data || [];
           this.searchLoading = false;
           if (this.searchResults.length === 0) {
-            this.showInfo('Không tìm thấy kết quả phù hợp');
+            this.notifications.info('Không tìm thấy kết quả phù hợp');
           }
         },
         error: (err) => {
-          this.showError('Lỗi tìm kiếm: ' + (err.error?.message || err.message));
+          this.notifications.error('Lỗi tìm kiếm: ' + (err.error?.message || err.message));
           this.searchLoading = false;
         }
       });
@@ -242,7 +243,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
           error: (err) => {
             console.error('Error loading branch inventory:', err);
             this.loading = false;
-            this.showError('Lỗi tải dữ liệu kho');
+            this.notifications.error('Lỗi tải dữ liệu kho');
           }
         });
     } else {
@@ -271,7 +272,7 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
           error: (err) => {
             console.error('Error loading inventory:', err);
             this.loading = false;
-            this.showError('Lỗi tải dữ liệu kho');
+            this.notifications.error('Lỗi tải dữ liệu kho');
           }
         });
     }
@@ -284,19 +285,13 @@ export class InventoryManagementComponent implements OnInit, OnDestroy {
     this.loadInventories();
   }
 
-  // Notification helpers
-  private showSuccess(message: string) {
-    console.log('✓ Success:', message);
-    // TODO: Integrate with Toast/Snackbar service
-  }
-
-  private showError(message: string) {
-    console.error('✗ Error:', message);
-    // TODO: Integrate with Toast/Snackbar service
-  }
-
-  private showInfo(message: string) {
-    console.info('ℹ Info:', message);
-    // TODO: Integrate with Toast/Snackbar service
+  prepareAdjustment(item: { MaSanPham: string; MaChiNhanh: string }, direction: 'import' | 'export') {
+    const form = direction === 'import' ? this.importData : this.exportData;
+    form.MaSanPham = item.MaSanPham;
+    form.MaChiNhanh = item.MaChiNhanh;
+    form.SoLuong = 0;
+    form.GhiChu = '';
+    this.switchTab('transactions');
+    requestAnimationFrame(() => document.getElementById(direction + '-quantity')?.focus());
   }
 }

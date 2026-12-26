@@ -1,20 +1,20 @@
 <div class="container">
   <div class="breadcrumb">
-    <span class="link" (click)="router.navigate(['/customers'])">
-      <i class="fas fa-users"></i> Khách Hàng
-    </span>
+    <button class="link" (click)="router.navigate(['/customers'])">
+      <i class="fas fa-users"></i> Khách hàng
+    </button>
     <span class="separator">/</span>
-    <span class="link" (click)="router.navigate(['/customers', customerId, 'pets'])">
-      <i class="fas fa-paw"></i> {{ customerName || 'Thú Cưng' }}
-    </span>
+    <button class="link" (click)="router.navigate(['/customers', customerId, 'pets'])">
+      <i class="fas fa-paw"></i> {{ customerName || 'Thú cưng' }}
+    </button>
     <span class="separator">/</span>
-    <span>{{ isEditMode ? 'Chỉnh Sửa' : 'Thêm Mới' }}</span>
+    <span>{{ isEditMode ? 'Chỉnh sửa' : 'Thêm mới' }}</span>
   </div>
 
   <div class="header">
     <div class="header-content">
       <div>
-        <h1>{{ isEditMode ? 'Chỉnh Sửa Thú Cưng' : 'Thêm Thú Cưng Mới' }}</h1>
+        <h1>{{ isEditMode ? 'Chỉnh sửa thú cưng' : 'Thêm thú cưng mới' }}</h1>
         <p class="subtitle">Cập nhật thông tin chi tiết cho thú cưng của bạn</p>
       </div>
     </div>
@@ -108,7 +108,7 @@
       <div class="quick-meta">
         <div class="form-row">
           <div class="form-group">
-            <label for="GioiTinh">Giới Tính</label>
+            <label for="GioiTinh">Giới tính</label>
             <div class="input-wrapper">
               <select id="GioiTinh" formControlName="GioiTinh">
                 <option value="">Không rõ</option>
@@ -120,7 +120,7 @@
           </div>
 
           <div class="form-group">
-            <label for="DaTiem">Đã Tiêm Phòng</label>
+            <label for="DaTiem">Đã tiêm phòng</label>
             <div class="input-wrapper">
               <select id="DaTiem" formControlName="DaTiem">
                 <option value="">Chọn</option>
@@ -137,11 +137,11 @@
     <!-- Customer Selection -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fas fa-user-circle"></i> Chủ Sở Hữu
+        <i class="fas fa-user-circle"></i> Chủ sở hữu
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="MaKhachHang" class="required">Chọn Khách Hàng</label>
+          <label for="MaKhachHang" class="required">Chọn khách hàng</label>
           <div class="input-wrapper">
             <select
               id="MaKhachHang"
@@ -165,11 +165,11 @@
     <!-- Basic Pet Information -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fas fa-info-circle"></i> Thông Tin Cơ Bản
+        <i class="fas fa-info-circle"></i> Thông tin cơ bản
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="TenThuCung" class="required">Tên Thú Cưng</label>
+          <label for="TenThuCung" class="required">Tên thú cưng</label>
           <div class="input-wrapper">
             <input
               type="text"
@@ -186,7 +186,7 @@
         </div>
 
         <div class="form-group">
-          <label for="NgaySinhThuCung">Ngày Sinh</label>
+          <label for="NgaySinhThuCung">Ngày sinh</label>
           <div class="input-wrapper">
             <input
               type="date"
@@ -207,11 +207,11 @@
     <!-- Pet Classification -->
     <div class="form-section">
       <div class="section-title">
-        <i class="fas fa-cubes"></i> Phân Loại Thú Cưng
+        <i class="fas fa-cubes"></i> Phân loại thú cưng
       </div>
       <div class="form-row">
         <div class="form-group">
-          <label for="MaLoaiThuCung" class="required">Loại Thú Cưng</label>
+          <label for="MaLoaiThuCung" class="required">Loại thú cưng</label>
           <div class="input-wrapper">
             <select
               id="MaLoaiThuCung"
@@ -231,7 +231,7 @@
         </div>
 
         <div class="form-group">
-          <label for="MaChungLoai" class="required">Chủng Loại</label>
+          <label for="MaChungLoai" class="required">Chủng loại</label>
           <div class="input-wrapper">
             <select
               id="MaChungLoai"
@@ -257,7 +257,7 @@
         <i class="fas fa-times"></i> Hủy
       </button>
       <button type="submit" class="btn btn-primary" [disabled]="loading">
-        <i class="fas fa-save"></i> {{ loading ? 'Đang xử lý...' : (isEditMode ? 'Cập Nhật' : 'Thêm Mới') }}
+        <i class="fas fa-save"></i> {{ loading ? 'Đang xử lý...' : (isEditMode ? 'Cập nhật' : 'Thêm mới') }}
       </button>
     </div>
   </form>

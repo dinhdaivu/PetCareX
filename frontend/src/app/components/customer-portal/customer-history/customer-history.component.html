@@ -1,21 +1,22 @@
 <div class="history-page">
     <div class="page-header">
-        <h1><i class="fa-solid fa-clock-rotate-left"></i> Lịch Sử</h1>
+        <h1><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử</h1>
         <p>Xem lịch sử mua hàng và khám bệnh của thú cưng</p>
     </div>
 
     <!-- Tabs -->
     <div class="tabs">
-        <button [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'">
+        <button [attr.aria-pressed]="activeTab === 'orders'" [class.active]="activeTab === 'orders'" (click)="activeTab = 'orders'">
             <i class="fa-solid fa-shopping-bag"></i> Đơn hàng
         </button>
-        <button [class.active]="activeTab === 'pets'" (click)="activeTab = 'pets'">
-            <i class="fa-solid fa-paw"></i> Thú cưng & Khám bệnh
+        <button [attr.aria-pressed]="activeTab === 'pets'" [class.active]="activeTab === 'pets'" (click)="activeTab = 'pets'">
+            <i class="fa-solid fa-paw"></i> Hồ sơ khám
         </button>
     </div>
 
     <!-- Orders Tab -->
     <div class="tab-content" *ngIf="activeTab === 'orders'">
+    <div *ngIf="failed" role="alert" class="alert alert-error">Không thể tải đơn hàng. <button class="btn" (click)="loadOrders()">Thử lại</button></div>
         <div class="loading" *ngIf="isLoading"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</div>
 
         <div class="orders-list" *ngIf="!isLoading && orders.length > 0">
@@ -39,7 +40,7 @@
             </div>
         </div>
 
-        <div class="empty" *ngIf="!isLoading && orders.length === 0">
+        <div class="empty" *ngIf="!failed && !isLoading && orders.length === 0">
             <i class="fa-solid fa-receipt"></i>
             <p>Chưa có đơn hàng nào</p>
         </div>
@@ -59,7 +60,9 @@
             </div>
         </div>
 
-        <div class="empty" *ngIf="pets.length === 0">
+        <div *ngIf="loadingPets" class="spinner" role="status" aria-label="Đang tải"></div>
+        <div *ngIf="petsFailed" role="alert" class="alert alert-error">Không thể tải thú cưng. <button class="btn" (click)="loadPets()">Thử lại</button></div>
+        <div class="empty" *ngIf="!loadingPets && !petsFailed && pets.length === 0">
             <i class="fa-solid fa-dog"></i>
             <p>Chưa có thú cưng nào</p>
         </div>
@@ -67,12 +70,14 @@
 </div>
 
 <!-- Pet History Modal -->
-<div class="modal-overlay" *ngIf="selectedPet" (click)="closePetHistory()">
+<div class="modal-overlay" *ngIf="selectedPet" appModalFocus="closePetHistory" (keydown.escape)="closePetHistory()" (click)="closePetHistory()">
     <div class="modal-container" (click)="$event.stopPropagation()">
         <div class="modal-header">
-            <h2><i class="fa-solid fa-file-medical"></i> Hồ Sơ - {{ selectedPet.tenThuCung }}</h2>
-            <button class="close-btn" (click)="closePetHistory()"><i class="fa-solid fa-times"></i></button>
+            <h2><i class="fa-solid fa-file-medical"></i> Hồ sơ · {{ selectedPet.tenThuCung }}</h2>
+            <button class="close-btn" aria-label="Đóng" (click)="closePetHistory()"><i class="fa-solid fa-times"></i></button>
         </div>
+        <div *ngIf="!petHistory && !historyFailed" role="status" class="spinner" aria-label="Đang tải hồ sơ"></div>
+        <div *ngIf="historyFailed" role="alert" class="alert alert-error">Không thể tải hồ sơ. <button class="btn" (click)="viewPetHistory(selectedPet)">Thử lại</button></div>
         <div class="modal-body" *ngIf="petHistory">
             <!-- Examinations -->
             <section class="history-section">

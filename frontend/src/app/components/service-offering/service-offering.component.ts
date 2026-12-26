@@ -1,3 +1,4 @@
+import { ModalFocusDirective } from '../modal-focus.directive';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -8,7 +9,7 @@ import { environment } from '../../../environments/environment';
 @Component({
   selector: 'app-service-offering',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, FormsModule],
+  imports: [ModalFocusDirective, CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './service-offering.component.html',
   styleUrls: ['./service-offering.component.css'],
 })

@@ -1,8 +1,9 @@
+@layer pages {
 .container {
     padding: 20px;
     max-width: 1400px;
     margin: 0 auto;
-    background-color: #1a1a1a;
+    background-color: var(--card);
     min-height: 100vh;
 }
 
@@ -22,12 +23,12 @@
 
 .header-title i {
     font-size: 32px;
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .header-title h1 {
     font-size: 28px;
-    color: #fff;
+    color: var(--ink);
     margin: 0;
     font-weight: 600;
 }
@@ -44,7 +45,7 @@
     width: 45px;
     height: 45px;
     border-radius: 50%;
-    background: #2a2a2a;
+    background: var(--card);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -53,12 +54,12 @@
 }
 
 .reminder-bell:hover {
-    background: #3a3a3a;
+    background: var(--card);
 }
 
 .reminder-bell i {
     font-size: 20px;
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .reminder-bell .badge {
@@ -94,8 +95,8 @@
 
 /* Reminder Panel */
 .reminder-panel {
-    background: linear-gradient(135deg, #2a2a2a 0%, #333 100%);
-    border: 1px solid #f5a623;
+    background: linear-gradient(135deg, var(--line) 0%, #333 100%);
+    border: 1px solid var(--brand);
     border-radius: 12px;
     margin-bottom: 20px;
     overflow: hidden;
@@ -106,26 +107,26 @@
     align-items: center;
     gap: 12px;
     padding: 15px 20px;
-    background: rgba(245, 166, 35, 0.1);
-    border-bottom: 1px solid rgba(245, 166, 35, 0.3);
+    background: rgba(8, 119, 96, 0.1);
+    border-bottom: 1px solid rgba(8, 119, 96, 0.3);
 }
 
 .reminder-header i {
-    color: #f5a623;
+    color: var(--brand);
     font-size: 20px;
 }
 
 .reminder-header h3 {
     flex: 1;
     margin: 0;
-    color: #fff;
+    color: var(--ink);
     font-size: 16px;
 }
 
 .close-btn-sm {
     background: none;
     border: none;
-    color: #999;
+    color: var(--muted);
     cursor: pointer;
     font-size: 16px;
 }
@@ -140,12 +141,12 @@
     align-items: center;
     gap: 15px;
     padding: 12px 20px;
-    border-bottom: 1px solid #3a3a3a;
+    border-bottom: 1px solid var(--line);
     transition: background 0.2s;
 }
 
 .reminder-item:hover {
-    background: rgba(255, 255, 255, 0.05);
+    background: var(--card);
 }
 
 .reminder-item.urgent {
@@ -163,7 +164,7 @@
 .reminder-time .time {
     font-size: 18px;
     font-weight: 700;
-    color: #fff;
+    color: var(--ink);
 }
 
 .reminder-time .label {
@@ -208,12 +209,12 @@
 }
 
 .reminder-info .pet-name {
-    color: #fff;
+    color: var(--ink);
     font-weight: 600;
 }
 
 .reminder-info .customer {
-    color: #999;
+    color: var(--muted);
     font-size: 13px;
 }
 
@@ -234,7 +235,7 @@
 
 .view-toggle {
     display: flex;
-    background: #2a2a2a;
+    background: var(--card);
     border-radius: 10px;
     padding: 4px;
 }
@@ -243,7 +244,7 @@
     padding: 10px 20px;
     border: none;
     background: transparent;
-    color: #999;
+    color: var(--muted);
     cursor: pointer;
     border-radius: 8px;
     display: flex;
@@ -253,8 +254,8 @@
 }
 
 .view-toggle button.active {
-    background: #f5a623;
-    color: #1a1a1a;
+    background: var(--brand);
+    color: var(--line);
     font-weight: 600;
 }
 
@@ -275,7 +276,7 @@
 }
 
 .filter-group label {
-    color: #999;
+    color: var(--muted);
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -283,16 +284,16 @@
 
 .form-control {
     padding: 10px 15px;
-    background: #3a3a3a;
-    border: 1px solid #4a4a4a;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 8px;
-    color: #fff;
+    color: var(--ink);
     font-size: 14px;
 }
 
 .form-control:focus {
     outline: none;
-    border-color: #f5a623;
+    border-color: var(--brand);
 }
 
 .textarea {
@@ -302,7 +303,7 @@
 
 /* Calendar View */
 .calendar-view {
-    background: #2a2a2a;
+    background: var(--card);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 20px;
@@ -316,7 +317,7 @@
 }
 
 .calendar-header h2 {
-    color: #fff;
+    color: var(--ink);
     font-size: 20px;
     margin: 0;
     text-transform: capitalize;
@@ -326,7 +327,7 @@
     width: 40px;
     height: 40px;
     border: none;
-    background: #3a3a3a;
+    background: var(--line);
     color: #fff;
     border-radius: 50%;
     cursor: pointer;
@@ -334,8 +335,8 @@
 }
 
 .btn-nav:hover {
-    background: #f5a623;
-    color: #1a1a1a;
+    background: var(--brand);
+    color: var(--line);
 }
 
 .calendar-weekdays {
@@ -343,12 +344,12 @@
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
     padding: 10px 0;
-    border-bottom: 1px solid #3a3a3a;
+    border-bottom: 1px solid var(--line);
     margin-bottom: 10px;
 }
 
 .calendar-weekdays span {
-    color: #999;
+    color: var(--muted);
     font-size: 12px;
     font-weight: 600;
     text-transform: uppercase;
@@ -363,7 +364,7 @@
 .calendar-day {
     min-height: 100px;
     padding: 8px;
-    background: #333;
+    background: var(--card);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s;
@@ -371,7 +372,7 @@
 }
 
 .calendar-day:hover {
-    background: #3a3a3a;
+    background: var(--card);
 }
 
 .calendar-day.other-month {
@@ -379,15 +380,15 @@
 }
 
 .calendar-day.other-month .day-number {
-    color: #666;
+    color: var(--muted);
 }
 
 .calendar-day.today {
-    border: 2px solid #f5a623;
+    border: 2px solid var(--brand);
 }
 
 .calendar-day.selected {
-    background: rgba(245, 166, 35, 0.2);
+    background: rgba(8, 119, 96, 0.2);
 }
 
 .calendar-day.has-appointments {
@@ -397,7 +398,7 @@
 .day-number {
     font-size: 14px;
     font-weight: 600;
-    color: #fff;
+    color: var(--ink);
     margin-bottom: 5px;
 }
 
@@ -430,7 +431,7 @@
 
 .more-appointments {
     font-size: 10px;
-    color: #999;
+    color: var(--muted);
     text-align: center;
 }
 
@@ -439,12 +440,12 @@
     justify-content: space-between;
     align-items: center;
     padding: 15px 0;
-    border-top: 1px solid #3a3a3a;
+    border-top: 1px solid var(--line);
     margin-top: 15px;
 }
 
 .selected-date-appointments h3 {
-    color: #fff;
+    color: var(--ink);
     font-size: 16px;
     margin: 0;
     display: flex;
@@ -453,13 +454,13 @@
 }
 
 .selected-date-appointments h3 i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .btn-add-small {
     padding: 8px 16px;
-    background: #f5a623;
-    color: #1a1a1a;
+    background: var(--brand);
+    color: var(--line);
     border: none;
     border-radius: 8px;
     font-weight: 600;
@@ -480,7 +481,7 @@
 .no-data {
     text-align: center;
     padding: 40px;
-    color: #999;
+    color: var(--muted);
     font-size: 16px;
     display: flex;
     flex-direction: column;
@@ -495,7 +496,7 @@
 
 .btn-primary-small {
     padding: 10px 20px;
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -509,15 +510,15 @@
     display: flex;
     align-items: center;
     gap: 20px;
-    background: #2a2a2a;
+    background: var(--card);
     padding: 15px 20px;
     border-radius: 12px;
-    border-left: 4px solid #f5a623;
+    border-left: 4px solid var(--brand);
     transition: all 0.2s ease;
 }
 
 .appointment-card:hover {
-    background: #333;
+    background: var(--card);
 }
 
 .appointment-time {
@@ -530,12 +531,12 @@
 .appointment-time .time {
     font-size: 20px;
     font-weight: 700;
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .appointment-time .date {
     font-size: 12px;
-    color: #999;
+    color: var(--muted);
 }
 
 .appointment-info {
@@ -562,15 +563,15 @@
 }
 
 .pet-name {
-    color: #fff;
+    color: var(--ink);
 }
 
 .pet-name i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .customer-name {
-    color: #ddd;
+    color: var(--ink);
 }
 
 .customer-name i {
@@ -606,11 +607,11 @@
     font-weight: 600;
     font-size: 12px;
     cursor: pointer;
-    background: #2a2a2a;
+    background: var(--line);
 }
 
 .status-select option {
-    background: #2a2a2a;
+    background: var(--line);
     color: #fff;
     padding: 8px;
 }
@@ -679,7 +680,7 @@
 
 /* Buttons */
 .btn-primary {
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     color: #fff;
     border: none;
     padding: 12px 24px;
@@ -693,12 +694,11 @@
 }
 
 .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(245, 166, 35, 0.4);
+    box-shadow: var(--shadow);
 }
 
 .btn-secondary {
-    background: #4a4a4a;
+    background: var(--line);
     color: #fff;
     border: none;
     padding: 10px 20px;
@@ -729,7 +729,7 @@
 }
 
 .modal-container {
-    background: #2a2a2a;
+    background: var(--card);
     border-radius: 16px;
     max-width: 550px;
     width: 95%;
@@ -742,7 +742,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px 25px;
-    background: linear-gradient(135deg, #f5a623 0%, #ff6b35 100%);
+    background: var(--brand);
     border-radius: 16px 16px 0 0;
 }
 
@@ -754,17 +754,17 @@
 
 .modal-title i {
     font-size: 24px;
-    color: #fff;
+    color: var(--ink);
 }
 
 .modal-title h2 {
     font-size: 18px;
-    color: #fff;
+    color: var(--ink);
     margin: 0;
 }
 
 .close-btn {
-    background: rgba(255, 255, 255, 0.2);
+    background: var(--soft);
     border: none;
     color: #fff;
     width: 36px;
@@ -790,7 +790,7 @@
 }
 
 .form-group label {
-    color: #fff;
+    color: var(--ink);
     font-weight: 600;
     font-size: 14px;
     display: flex;
@@ -799,7 +799,7 @@
 }
 
 .form-group label i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .form-row {
@@ -824,7 +824,7 @@
     transform: translateY(-50%);
     background: none;
     border: none;
-    color: #999;
+    color: var(--muted);
     cursor: pointer;
 }
 
@@ -833,8 +833,8 @@
     top: 100%;
     left: 0;
     right: 0;
-    background: #3a3a3a;
-    border: 1px solid #4a4a4a;
+    background: var(--card);
+    border: 1px solid var(--line);
     border-radius: 8px;
     max-height: 200px;
     overflow-y: auto;
@@ -851,7 +851,7 @@
 }
 
 .pet-dropdown-item:hover {
-    background: rgba(245, 166, 35, 0.15);
+    background: rgba(8, 119, 96, 0.15);
 }
 
 .pet-info {
@@ -861,7 +861,7 @@
 }
 
 .pet-info i {
-    color: #f5a623;
+    color: var(--brand);
 }
 
 .pet-details {
@@ -870,12 +870,12 @@
 }
 
 .pet-details .pet-name {
-    color: #fff;
+    color: var(--ink);
     font-weight: 600;
 }
 
 .pet-details .pet-breed {
-    color: #999;
+    color: var(--muted);
     font-size: 12px;
 }
 
@@ -906,7 +906,7 @@
 }
 
 .selected-pet-icon i {
-    color: #fff;
+    color: var(--ink);
     font-size: 20px;
 }
 
@@ -917,7 +917,7 @@
 }
 
 .selected-pet-name {
-    color: #fff;
+    color: var(--ink);
     font-weight: 700;
 }
 
@@ -935,7 +935,7 @@
 
 .btn-cancel {
     padding: 10px 25px;
-    background: #4a4a4a;
+    background: var(--line);
     color: #fff;
     border: none;
     border-radius: 10px;
@@ -965,8 +965,7 @@
 }
 
 .btn-save:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+    box-shadow: var(--shadow);
 }
 
 /* Responsive */
@@ -1025,8 +1024,8 @@
     width: 40px;
     height: 40px;
     border: none;
-    background: #f5a623;
-    color: #1a1a1a;
+    background: var(--brand);
+    color: var(--line);
     border-radius: 8px;
     cursor: pointer;
     transition: all 0.2s;
@@ -1041,6 +1040,7 @@
 
 .btn-search:disabled {
     background: #666;
-    color: #999;
+    color: var(--muted);
     cursor: not-allowed;
+}
 }

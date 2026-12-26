@@ -1,3 +1,4 @@
+import { ModalFocusDirective } from '../../modal-focus.directive';
 import { calendarDate } from '../../../utils/calendar-date';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -8,7 +9,7 @@ import { NotificationService } from '../../../services/notification.service';
 @Component({
     selector: 'app-customer-appointments',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [ModalFocusDirective, CommonModule, FormsModule],
     templateUrl: './customer-appointments.component.html',
     styleUrls: ['./customer-appointments.component.css'],
 })
@@ -21,6 +22,7 @@ export class CustomerAppointmentsComponent implements OnInit {
     availableSlots: string[] = [];
 
     isLoading = false;
+    failed = false;
     showBookingForm = false;
     isBooking = false;
 
@@ -50,6 +52,7 @@ export class CustomerAppointmentsComponent implements OnInit {
     }
 
     loadAppointments(): void {
+        this.failed = false;
         this.isLoading = true;
         this.customerService.getAppointments().subscribe({
             next: (data) => {
@@ -57,6 +60,7 @@ export class CustomerAppointmentsComponent implements OnInit {
                 this.isLoading = false;
             },
             error: (err) => {
+                this.failed = true;
                 console.error('Error loading appointments:', err);
                 this.isLoading = false;
             },

@@ -1,0 +1,55 @@
+.workspace .doctors-grid, .workspace .pet-grid { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit,minmax(min(230px,100%),1fr)); }
+.workspace .doctor-avatar { background: var(--tint); color: var(--brand); height: 72px; width: 72px; font-size: 30px; }
+.workspace .doctor-card:nth-child(3n+2) .doctor-avatar { background: #fff1dd; color: #965513; }
+.workspace .doctor-card:nth-child(3n) .doctor-avatar { background: #e7eefc; color: #435b9a; }
+.workspace .doctor-card { padding: 24px 16px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.workspace .doctor-card > * { margin: 0; }
+.workspace .doctor-info { flex: 1; }
+.workspace .doctor-info .contact, .workspace .doctor-info .email { color: var(--muted); }
+.workspace .customer-container .pet-card { padding: 24px 18px; }
+.workspace .pet-stats { padding: 12px; display: flex; flex-direction: row; flex-wrap: wrap; background: var(--soft); gap: 8px; }
+.workspace .pet-stats .stat-item { flex: 1; border: none; padding: 0; min-width: 55px; }
+.workspace .history-page .view-btn { background: var(--tint); color: var(--brand); border-radius: 10px; }
+.workspace .order-header, .workspace .order-item { flex-wrap: wrap; gap: 10px; }
+.workspace .empty, .workspace .no-schedule { padding: 52px 24px; border: 1px solid var(--line); background: white; border-radius: var(--radius); text-align: center; color: var(--muted); }
+.workspace .empty i, .workspace .no-schedule i { color: var(--brand); font-size: 32px; margin-bottom: 12px; }
+.workspace .apt-datetime .time { font-size: 18px; white-space: nowrap; }
+.workspace .appointments-page .appointment-card { flex-wrap: wrap; gap: 16px 24px; }
+.workspace .apt-info { flex: 1 1 200px; }
+.workspace .product-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(18px,3vw,48px); padding: var(--pad); }
+.workspace .product-image-section { width: 100%; top: calc(var(--top) + 20px); align-self: start; }
+.workspace .product-detail-page .breadcrumb { margin: 0 0 22px; }
+.workspace :is(.main-image-container,.glass-inner,.price-section,.quantity-control,.share-menu,.related-card,.review-item) { background: var(--soft); border: 1px solid var(--line); box-shadow: none; }
+.workspace .price-section { background: var(--tint); border: 0; }
+.workspace .current-price { color: var(--deep); }
+.workspace .product-detail-page .action-buttons { flex-wrap: wrap; gap: 12px; }
+.workspace :is(.buy-now-btn,.add-to-cart-btn) { padding: 12px; min-height: 46px; min-width: 145px; font-size: 14px; border-radius: 10px; }
+.workspace :is(.buy-now-btn,.write-review-btn,.submit-btn) { background: var(--brand); color: white; }
+.workspace .add-to-cart-btn { background: white; border: 1px solid var(--brand); color: var(--brand); }
+.workspace .quantity-section { flex-wrap: wrap; gap: 14px; }
+.workspace .quantity-control .qty-btn { color: var(--brand); }
+.workspace .star-select button { background: none; border: none; font-size: 24px; color: var(--muted); }
+.workspace .star-select button.selected { color: var(--warning); }
+.workspace .related-card { text-decoration: none; color: var(--ink); }
+.workspace .rating-overview, .workspace .review-actions, .workspace .sort-reviews { flex-wrap: wrap; }
+@media(max-width: 800px) {
+  .workspace .product-main { grid-template-columns: 1fr; }
+  .workspace .product-image-section { position: static; width: 100%; max-width: 350px; margin: auto; }
+  .workspace .product-detail-page .breadcrumb-path { display: flex; flex-wrap: wrap; }
+  .workspace .appointments-page .appointment-card { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 16px; gap: 12px; }
+  .workspace .apt-datetime { text-align: left; }
+  .workspace .appointment-card .status { grid-column: 2; grid-row: 1; padding: 5px 10px; }
+  .workspace .appointment-card .cancel-btn { justify-self: end; }
+  .workspace .apt-info { min-width: 0; }
+  .workspace .related-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+.workspace .order-header, .workspace .order-total { background: var(--soft); }
+.workspace .order-status { background: var(--tint); color: var(--deep); }
+.workspace .rating-input { flex-wrap: wrap; gap: 10px; }
+.workspace .star-select { display: flex; flex-wrap: nowrap; gap: 4px; }
+.workspace .star-select button { padding: 4px; }
+.workspace .star-select button i { color: inherit; font-size: 22px; }
+@media(max-width: 560px) {
+  .workspace .rating-input { flex-direction: column; }
+  .workspace .product-detail-page .tab-content { padding: 14px; }
+}

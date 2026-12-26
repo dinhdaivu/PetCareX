@@ -47,15 +47,11 @@ export interface Doctor {
 
 export interface DoctorSchedule {
     type?: 'schedule' | 'appointment';
-    maLichLamViec?: number;
-    maLichHen?: number;
+    maLichLamViec?: string;
     ngayLamViec: Date | string;
     gioBatDau: string;
     gioKetThuc: string;
     chiNhanh?: string;
-    petName?: string;
-    customerName?: string;
-    ghiChu?: string;
     bacSi?: { maNhanVien: string; hoTen: string };
 }
 
@@ -208,19 +204,24 @@ export class CustomerPortalService {
         return this.cart;
     }
 
-    addToCart(product: Product, quantity: number = 1): void {
+    addToCart(product: Product, quantity: number = 1): boolean {
         const existing = this.cart.find((item) => item.product.maSanPham === product.maSanPham);
+        const requested = (existing?.quantity ?? 0) + quantity;
+        if (!Number.isInteger(quantity) || quantity < 1 || requested > product.tonKho) return false;
+
         if (existing) {
+            existing.product = product;
             existing.quantity += quantity;
         } else {
             this.cart.push({ product, quantity });
         }
         this.saveCart();
+        return true;
     }
 
     updateCartQuantity(maSanPham: string, quantity: number): void {
         const item = this.cart.find((i) => i.product.maSanPham === maSanPham);
-        if (item) {
+        if (item && Number.isInteger(quantity) && quantity <= item.product.tonKho) {
             item.quantity = quantity;
             if (quantity <= 0) {
                 this.removeFromCart(maSanPham);

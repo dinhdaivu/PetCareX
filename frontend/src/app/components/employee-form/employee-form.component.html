@@ -1,6 +1,6 @@
 <div class="employee-form-container">
   <div class="header-section">
-    <h1>{{ isEditMode ? '✏️ Chỉnh Sửa Nhân Viên' : '➕ Tạo Nhân Viên Mới' }}</h1>
+    <h1>{{ isEditMode ? 'Chỉnh sửa nhân viên' : 'Tạo nhân viên mới' }}</h1>
     <p class="subtitle">{{ isEditMode ? 'Cập nhật thông tin nhân viên' : 'Thêm nhân viên mới vào hệ thống' }}</p>
   </div>
 
@@ -22,11 +22,11 @@
 
   <form [formGroup]="form" (ngSubmit)="onSubmit()" class="employee-form" *ngIf="!loading">
     <div class="form-section">
-      <h2><i class="fas fa-id-card"></i> Thông Tin Cơ Bản</h2>
+      <h2><i class="fas fa-id-card"></i> Thông tin cơ bản</h2>
       
       <div class="form-grid">
         <div class="form-group">
-          <label for="MaNhanVien" class="required">Mã Nhân Viên</label>
+          <label for="MaNhanVien" class="required">Mã nhân viên</label>
           <div class="input-wrapper">
             <input
               type="text"
@@ -43,7 +43,7 @@
         </div>
 
         <div class="form-group">
-          <label for="HoTen" class="required">Họ Tên</label>
+          <label for="HoTen" class="required">Họ tên</label>
           <div class="input-wrapper">
             <input
               type="text"
@@ -61,7 +61,7 @@
 
       <div class="form-grid">
         <div class="form-group">
-          <label for="SDT">Số Điện Thoại</label>
+          <label for="SDT">Số điện thoại</label>
           <div class="input-wrapper">
             <input
               type="tel"
@@ -77,7 +77,7 @@
         </div>
 
         <div class="form-group">
-          <label for="NgaySinh">Ngày Sinh</label>
+          <label for="NgaySinh">Ngày sinh</label>
           <div class="input-wrapper">
             <input
               type="date"
@@ -94,11 +94,11 @@
     </div>
 
     <div class="form-section">
-      <h2><i class="fas fa-building"></i> Thông Tin Công Việc</h2>
+      <h2><i class="fas fa-building"></i> Thông tin công việc</h2>
       
       <div class="form-grid">
         <div class="form-group">
-          <label for="NgayVaoLam" class="required">Ngày Vào Làm</label>
+          <label for="NgayVaoLam" class="required">Ngày vào làm</label>
           <div class="input-wrapper">
             <input
               type="date"
@@ -113,7 +113,7 @@
         </div>
 
         <div class="form-group">
-          <label for="MaChiNhanh" class="required">Chi Nhánh</label>
+          <label for="MaChiNhanh" class="required">Chi nhánh</label>
           <div class="input-wrapper">
             <select
               id="MaChiNhanh"
@@ -135,7 +135,7 @@
 
       <div class="form-grid">
         <div class="form-group">
-          <label for="LoaiNhanVien" class="required">Loại Nhân Viên</label>
+          <label for="LoaiNhanVien" class="required">Loại nhân viên</label>
           <div class="input-wrapper">
             <select
               id="LoaiNhanVien"
@@ -171,7 +171,7 @@
 
     <!-- Salary Info Display -->
     <div *ngIf="form.get('LoaiNhanVien')?.value" class="form-section">
-      <h2><i class="fas fa-dollar-sign"></i> Thông Tin Lương</h2>
+      <h2><i class="fas fa-dollar-sign"></i> Thông tin lương</h2>
       <div class="salary-card">
         <div class="salary-info">
           <span class="label">Mức lương cơ bản cho {{ form.get('LoaiNhanVien')?.value }}:</span>

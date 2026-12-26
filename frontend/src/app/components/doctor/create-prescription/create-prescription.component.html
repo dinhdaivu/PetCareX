@@ -2,19 +2,19 @@
   <div class="header-section">
     <div class="header-title">
       <i class="fa-solid fa-prescription-bottle"></i>
-      <h1>Kê Toa Thuốc</h1>
+      <h1>Kê toa thuốc</h1>
     </div>
   </div>
 
   <!-- Medical Record Selection Section -->
   <div class="record-selection-section">
-    <h3><i class="fa-solid fa-file-medical"></i> Chọn Hồ Sơ Bệnh Án</h3>
+    <h3><i class="fa-solid fa-file-medical"></i> Chọn hồ sơ bệnh án</h3>
     <div class="record-search-container">
       <div class="search-input-group">
         <input type="text" [(ngModel)]="searchExaminationQuery"
-          placeholder="Tìm kiếm theo tên thú cưng, mã hồ sơ hoặc khách hàng..." class="search-input" />
+          aria-label="Tìm kiếm theo tên thú cưng, mã hồ sơ hoặc khách hàng" placeholder="Tìm kiếm theo tên thú cưng, mã hồ sơ hoặc khách hàng..." class="search-input" />
         <button (click)="searchExaminations()" class="btn btn-search">
-          <i class="fa-solid fa-search"></i> Tìm Kiếm
+          <i class="fa-solid fa-search"></i> Tìm kiếm
         </button>
       </div>
       <div class="search-results" *ngIf="filteredExaminations.length > 0">
@@ -54,10 +54,10 @@
 
   <!-- Medicine Search Section -->
   <div class="search-section">
-    <h3><i class="fa-solid fa-capsules"></i> Thêm Thuốc Vào Toa</h3>
+    <h3><i class="fa-solid fa-capsules"></i> Thêm thuốc vào toa</h3>
     <div class="medicine-search">
       <input type="text" [(ngModel)]="searchMedicineQuery" (ngModelChange)="searchMedicines()"
-        placeholder="Tìm kiếm tên thuốc..." class="search-input" />
+        aria-label="Tìm kiếm tên thuốc" placeholder="Tìm kiếm tên thuốc..." class="search-input" />
       <div class="search-results" *ngIf="filteredMedicines.length > 0">
         <div *ngFor="let medicine of filteredMedicines" (click)="selectMedicine(medicine)" class="search-result-item">
           <div class="result-header">
@@ -74,17 +74,17 @@
         <div class="form-group">
           <label>Thuốc</label>
           <input type="text" [(ngModel)]="newPrescriptionItem.maThuoc" disabled class="form-control"
-            placeholder="Chọn thuốc từ danh sách" />
+            aria-label="Chọn thuốc từ danh sách" placeholder="Chọn thuốc từ danh sách" />
         </div>
 
         <div class="form-group">
-          <label>Số Lượng</label>
-          <input type="number" [(ngModel)]="newPrescriptionItem.soLuong" placeholder="1" class="form-control" min="1" />
+          <label>Số lượng</label>
+          <input aria-label="Số lượng" type="number" [(ngModel)]="newPrescriptionItem.soLuong" placeholder="1" class="form-control" min="1" />
         </div>
 
         <div class="form-group">
-          <label>Ghi Chú</label>
-          <input type="text" [(ngModel)]="newPrescriptionItem.ghiChu" placeholder="Cách dùng, liều lượng..."
+          <label>Ghi chú</label>
+          <input type="text" [(ngModel)]="newPrescriptionItem.ghiChu" aria-label="Cách dùng, liều lượng" placeholder="Cách dùng, liều lượng..."
             class="form-control" />
         </div>
 
@@ -97,7 +97,7 @@
 
   <!-- Prescription Details Section -->
   <div class="details-section" *ngIf="prescriptionForm.chiTiets.length > 0">
-    <h3><i class="fa-solid fa-list"></i> Chi Tiết Toa Thuốc</h3>
+    <h3><i class="fa-solid fa-list"></i> Chi tiết toa thuốc</h3>
 
     <div class="table-responsive">
       <table class="prescription-table">
@@ -132,7 +132,7 @@
 
     <div class="total-section">
       <div class="total-amount">
-        <span>Tổng Tiền:</span>
+        <span>Tổng tiền:</span>
         <span class="amount">{{ totalAmount | currency : 'VND' : 'symbol' : '0.0' }}</span>
       </div>
     </div>
@@ -140,8 +140,8 @@
 
   <!-- Action Buttons -->
   <div class="form-actions">
-    <button (click)="submitForm()" class="btn btn-submit" [disabled]="isSubmitting">
-      <i class="fa-solid fa-save"></i> {{ isSubmitting ? 'Đang lưu...' : 'Lưu Toa Thuốc' }}
+    <button (click)="submitForm()" class="btn btn-primary" [disabled]="isSubmitting">
+      <i class="fa-solid fa-save"></i> {{ isSubmitting ? 'Đang lưu...' : 'Lưu toa thuốc' }}
     </button>
     <button (click)="resetForm()" class="btn btn-reset">
       <i class="fa-solid fa-redo"></i> Đặt lại

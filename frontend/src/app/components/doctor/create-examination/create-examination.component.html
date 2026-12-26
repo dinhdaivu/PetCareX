@@ -2,7 +2,7 @@
   <div class="header-section">
     <div class="header-title">
       <i class="fa-solid fa-stethoscope"></i>
-      <h1>Tạo Bệnh Án Mới</h1>
+      <h1>Tạo bệnh án mới</h1>
     </div>
   </div>
 
@@ -12,7 +12,7 @@
       <i class="fa-solid" [ngClass]="{ 'fa-plus-circle': !hasMedicalRecord, 'fa-check-circle': hasMedicalRecord }"></i>
       <div class="status-text">
         <span class="status-label">
-          {{ hasMedicalRecord ? 'Hồ Sơ Bệnh Án Hiện Có' : 'Tạo Hồ Sơ Bệnh Án Mới' }}
+          {{ hasMedicalRecord ? 'Hồ sơ bệnh án hiện có' : 'Tạo hồ sơ bệnh án mới' }}
         </span>
         <span class="status-description">
           {{ hasMedicalRecord
@@ -26,14 +26,14 @@
   <form (ngSubmit)="submitForm()" class="examination-form">
     <!-- Pet Selection Section -->
     <div class="form-section">
-      <h3><i class="fa-solid fa-paw"></i> Thông Tin Thú Cưng</h3>
+      <h3><i class="fa-solid fa-paw"></i> Thông tin thú cưng</h3>
 
       <div class="form-row">
         <div class="form-group pet-search-container">
-          <label>Tìm Kiếm Thú Cưng *</label>
+          <label>Tìm kiếm thú cưng *</label>
           <div class="search-wrapper">
             <input type="text" [(ngModel)]="petSearchQuery" (input)="searchPets()" name="petSearch"
-              placeholder="Nhập tên thú cưng để tìm kiếm..." class="form-control" [readonly]="selectedPet"
+              aria-label="Nhập tên thú cưng để tìm kiếm" placeholder="Nhập tên thú cưng để tìm kiếm..." class="form-control" [readonly]="selectedPet"
               autocomplete="off" />
             <button *ngIf="selectedPet" type="button" class="btn-clear-pet" (click)="clearPetSelection()"
               title="Chọn thú cưng khác">
@@ -64,8 +64,8 @@
         </div>
 
         <div class="form-group">
-          <label>Nhiệt Độ (°C)</label>
-          <input type="number" [(ngModel)]="examinationForm.nhietDo" name="nhietDo" placeholder="37.5"
+          <label>Nhiệt độ (°C)</label>
+          <input aria-label="Nhiệt độ (°C)" type="number" [(ngModel)]="examinationForm.nhietDo" name="nhietDo" placeholder="37.5"
             class="form-control" step="0.1" />
         </div>
       </div>
@@ -88,21 +88,21 @@
 
     <!-- Clinical Description Section -->
     <div class="form-section">
-      <h3><i class="fa-solid fa-file-alt"></i> Mô Tả Lâm Sàng</h3>
+      <h3><i class="fa-solid fa-file-alt"></i> Mô tả lâm sàng</h3>
 
       <div class="form-group">
-        <label>Mô Tả Chi Tiết</label>
-        <textarea [(ngModel)]="examinationForm.moTa" name="moTa" placeholder="Nhập mô tả lâm sàng chi tiết..."
+        <label>Mô tả chi tiết</label>
+        <textarea aria-label="Mô tả chi tiết" [(ngModel)]="examinationForm.moTa" name="moTa" placeholder="Nhập mô tả lâm sàng chi tiết..."
           class="form-control textarea" rows="4"></textarea>
       </div>
     </div>
 
     <!-- Symptoms Section -->
     <div class="form-section">
-      <h3><i class="fa-solid fa-triangle-exclamation"></i> Triệu Chứng</h3>
+      <h3><i class="fa-solid fa-triangle-exclamation"></i> Triệu chứng</h3>
 
       <div class="symptom-input">
-        <input type="text" [(ngModel)]="newSymptom" (keyup.enter)="addSymptom()" placeholder="Nhập triệu chứng..."
+        <input type="text" [(ngModel)]="newSymptom" (keyup.enter)="addSymptom()" aria-label="Nhập triệu chứng" placeholder="Nhập triệu chứng..."
           class="form-control" [ngModelOptions]="{ standalone: true }" />
         <button type="button" (click)="addSymptom()" class="btn btn-add">
           <i class="fa-solid fa-plus"></i> Thêm
@@ -122,10 +122,10 @@
 
     <!-- Diagnosis Section -->
     <div class="form-section">
-      <h3><i class="fa-solid fa-clipboard"></i> Chẩn Đoán</h3>
+      <h3><i class="fa-solid fa-clipboard"></i> Chẩn đoán</h3>
 
       <div class="diagnosis-input">
-        <input type="text" [(ngModel)]="newDiagnosis" (keyup.enter)="addDiagnosis()" placeholder="Nhập chẩn đoán..."
+        <input type="text" [(ngModel)]="newDiagnosis" (keyup.enter)="addDiagnosis()" aria-label="Nhập chẩn đoán" placeholder="Nhập chẩn đoán..."
           class="form-control" [ngModelOptions]="{ standalone: true }" />
         <button type="button" (click)="addDiagnosis()" class="btn btn-add">
           <i class="fa-solid fa-plus"></i> Thêm
@@ -145,8 +145,8 @@
 
     <!-- Action Buttons -->
     <div class="form-actions">
-      <button type="submit" class="btn btn-submit" [disabled]="isSubmitting">
-        <i class="fa-solid fa-save"></i> {{ isSubmitting ? 'Đang lưu...' : 'Lưu Bệnh Án' }}
+      <button type="submit" class="btn btn-primary" [disabled]="isSubmitting">
+        <i class="fa-solid fa-save"></i> {{ isSubmitting ? 'Đang lưu...' : 'Lưu bệnh án' }}
       </button>
       <button type="button" (click)="resetForm()" class="btn btn-reset">
         <i class="fa-solid fa-redo"></i> Đặt lại

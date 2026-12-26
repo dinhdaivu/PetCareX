@@ -2,10 +2,10 @@
   <!-- Header Section -->
   <div class="page-header">
     <div class="header-content">
-      <h1 class="page-title"><i class="fas fa-hospital"></i> Quản Lý Dịch Vụ Chi Nhánh</h1>
+      <h1 class="page-title"><i class="fas fa-hospital"></i> Quản lý dịch vụ chi nhánh</h1>
     </div>
     <button class="btn btn-primary btn-lg" (click)="openCreateForm()">
-      <i class="fas fa-plus-circle"></i> Thêm Dịch Vụ Mới
+      <i class="fas fa-plus-circle"></i> Thêm dịch vụ mới
     </button>
   </div>
 
@@ -20,29 +20,29 @@
   </div>
 
   <!-- Modal Form -->
-  <div *ngIf="showForm" class="modal-overlay" (click)="closeForm()">
+  <div *ngIf="showForm" class="modal-overlay" appModalFocus="closeForm" (keydown.escape)="closeForm()" (click)="closeForm()">
     <div class="modal-dialog" (click)="$event.stopPropagation()">
       <div class="modal-content">
         <div class="modal-header">
           <h2 class="modal-title">
             <i [class]="isEditMode ? 'fas fa-edit' : 'fas fa-plus'"></i>
-            {{ isEditMode ? 'Chỉnh Sửa Dịch Vụ' : 'Tạo Dịch Vụ Mới' }}
+            {{ isEditMode ? 'Chỉnh sửa dịch vụ' : 'Tạo dịch vụ mới' }}
           </h2>
-          <button class="close-btn" (click)="closeForm()">&times;</button>
+          <button class="close-btn" aria-label="Đóng" (click)="closeForm()">&times;</button>
         </div>
 
         <div class="modal-body">
           <form [formGroup]="form" (ngSubmit)="submitForm()" class="service-form">
             <!-- Branch Selection -->
             <div class="form-section">
-              <h3 class="section-title">Thông Tin Chi Nhánh</h3>
+              <h3 class="section-title">Thông tin chi nhánh</h3>
               <div class="form-group">
                 <label class="form-label">
-                  <span>Chi Nhánh</span>
+                  <span>Chi nhánh</span>
                   <span class="required">*</span>
                 </label>
                 <select formControlName="branchId" class="form-control" [disabled]="isEditMode">
-                  <option value="">-- Chọn Chi Nhánh --</option>
+                  <option value="">-- Chọn chi nhánh --</option>
                   <option *ngFor="let b of branches" [value]="b.id">{{ b.name }}</option>
                 </select>
                 <small class="form-hint" *ngIf="!isEditMode">Chọn chi nhánh cung cấp dịch vụ này</small>
@@ -54,15 +54,15 @@
 
             <!-- Service Details -->
             <div class="form-section">
-              <h3 class="section-title">Thông Tin Dịch Vụ</h3>
+              <h3 class="section-title">Thông tin dịch vụ</h3>
               <div class="form-row">
                 <div class="form-group">
                   <label class="form-label">
-                    <span>Loại Dịch Vụ</span>
+                    <span>Loại dịch vụ</span>
                     <span class="required">*</span>
                   </label>
                   <select formControlName="serviceId" class="form-control" [disabled]="isEditMode">
-                    <option value="">-- Chọn Dịch Vụ --</option>
+                    <option value="">-- Chọn dịch vụ --</option>
                     <option *ngFor="let s of services" [value]="s.id">{{ s.name }}</option>
                   </select>
                   <small class="form-hint" *ngIf="isEditMode" style="color: #666;">
@@ -72,7 +72,7 @@
                 </div>
                 <div class="form-group">
                   <label class="form-label">
-                    <span>Giá Dịch Vụ (VND)</span>
+                    <span>Giá dịch vụ (VND)</span>
                     <span class="required">*</span>
                   </label>
                   <input type="number" formControlName="price" class="form-control" placeholder="0" />
@@ -81,7 +81,7 @@
 
               <div class="form-group">
                 <label class="form-label">
-                  <span>Mô Tả Chi Tiết</span>
+                  <span>Mô tả chi tiết</span>
                 </label>
                 <textarea formControlName="description" class="form-control" rows="4"
                   placeholder="Nhập mô tả dịch vụ..."></textarea>
@@ -91,18 +91,18 @@
 
             <!-- Status -->
             <div class="form-section">
-              <h3 class="section-title">Trạng Thái</h3>
+              <h3 class="section-title">Trạng thái</h3>
               <div class="form-group">
                 <div class="status-toggle">
                   <label class="radio-label">
                     <input type="radio" formControlName="status" value="active" />
                     <span class="radio-custom active"></span>
-                    <span>Hoạt Động</span>
+                    <span>Hoạt động</span>
                   </label>
                   <label class="radio-label">
                     <input type="radio" formControlName="status" value="inactive" />
                     <span class="radio-custom"></span>
-                    <span>Không Hoạt Động</span>
+                    <span>Không hoạt động</span>
                   </label>
                 </div>
               </div>
@@ -126,21 +126,21 @@
     <div class="search-box">
       <i class="fas fa-search"></i>
       <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="currentPage = 1"
-        placeholder="Tìm kiếm dịch vụ, chi nhánh..." class="search-input" />
+        aria-label="Tìm kiếm dịch vụ, chi nhánh" placeholder="Tìm kiếm dịch vụ, chi nhánh..." class="search-input" />
     </div>
 
     <div class="filter-group">
       <div class="filter-item">
-        <label>Chi Nhánh</label>
-        <select [(ngModel)]="filterBranch" (ngModelChange)="currentPage = 1" class="form-control">
-          <option value="">Tất Cả</option>
+        <label>Chi nhánh</label>
+        <select aria-label="Chi nhánh" [(ngModel)]="filterBranch" (ngModelChange)="currentPage = 1" class="form-control">
+          <option value="">Tất cả</option>
           <option *ngFor="let b of branches" [value]="b.id">{{ b.name }}</option>
         </select>
       </div>
       <div class="filter-item">
-        <label>Loại Dịch Vụ</label>
-        <select [(ngModel)]="filterService" (ngModelChange)="currentPage = 1" class="form-control">
-          <option value="">Tất Cả</option>
+        <label>Loại dịch vụ</label>
+        <select aria-label="Loại dịch vụ" [(ngModel)]="filterService" (ngModelChange)="currentPage = 1" class="form-control">
+          <option value="">Tất cả</option>
           <option *ngFor="let s of services" [value]="s.id">{{ s.name }}</option>
         </select>
       </div>
@@ -156,7 +156,7 @@
   <!-- Data Table -->
   <div *ngIf="!loading && getFilteredOfferings().length > 0" class="table-section">
     <div class="table-header">
-      <h3>Danh Sách Dịch Vụ ({{ getFilteredOfferings().length }} kết quả)</h3>
+      <h3>Danh sách dịch vụ ({{ getFilteredOfferings().length }} kết quả)</h3>
       <span class="result-count">Tổng: {{ totalItems }} dịch vụ</span>
     </div>
 
@@ -165,22 +165,22 @@
         <thead>
           <tr>
             <th class="col-branch">
-              <i class="fas fa-building"></i> Chi Nhánh
+              <i class="fas fa-building"></i> Chi nhánh
             </th>
             <th class="col-service">
-              <i class="fas fa-stethoscope"></i> Dịch Vụ
+              <i class="fas fa-stethoscope"></i> Dịch vụ
             </th>
             <th class="col-price">
               <i class="fas fa-money-bill-wave"></i> Giá
             </th>
             <th class="col-description">
-              <i class="fas fa-file-alt"></i> Mô Tả
+              <i class="fas fa-file-alt"></i> Mô tả
             </th>
             <th class="col-status">
-              <i class="fas fa-circle-notch"></i> Trạng Thái
+              <i class="fas fa-circle-notch"></i> Trạng thái
             </th>
             <th class="col-actions">
-              <i class="fas fa-cog"></i> Hành Động
+              <i class="fas fa-cog"></i> Hành động
             </th>
           </tr>
         </thead>
@@ -202,7 +202,7 @@
             </td>
             <td class="col-status">
               <span [class]="'status-badge status-' + o.status">
-                {{ o.status === 'active' ? '✓ Hoạt Động' : '✗ Không Hoạt Động' }}
+                {{ o.status === 'active' ? '✓ Hoạt động' : '✗ Không hoạt động' }}
               </span>
             </td>
             <td class="col-actions">
@@ -235,11 +235,11 @@
     <div class="empty-icon">
       <i class="fas fa-inbox"></i>
     </div>
-    <h3>Không Có Dịch Vụ Nào</h3>
+    <h3>Không có dịch vụ nào</h3>
     <p>{{ searchTerm || filterBranch || filterService ? 'Không tìm thấy dịch vụ phù hợp với tiêu chí tìm kiếm' : 'Hãy
       thêm dịch vụ mới để bắt đầu' }}</p>
     <button class="btn btn-primary" (click)="openCreateForm()">
-      <i class="fas fa-plus"></i> Thêm Dịch Vụ Mới
+      <i class="fas fa-plus"></i> Thêm dịch vụ mới
     </button>
   </div>
 </div>

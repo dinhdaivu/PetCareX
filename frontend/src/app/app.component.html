@@ -1,17 +1,18 @@
-<div class="app-container">
-  <!-- Notification Component -->
-  <app-notification></app-notification>
-
-  <!-- Confirmation Dialog Component -->
-  <app-confirmation-dialog></app-confirmation-dialog>
-
-  <app-nav></app-nav>
-
-  <main class="main-content">
-    <router-outlet></router-outlet>
-  </main>
-
-  <footer class="footer">
-    <p>&copy; 2025 PetCareX. Hệ thống quản lý chăm sóc thú cưng chuyên nghiệp.</p>
-  </footer>
+<a class="skip-link" href="#content" (click)="$event.preventDefault(); content.focus()">Đến nội dung chính</a>
+<app-notification />
+<app-confirmation-dialog />
+<div class="shell" [class.access]="isAccess">
+  @if (isAccess) {
+    <aside class="welcome">
+      <div class="wordmark"><img src="/mark.svg" alt="" width="40" height="40">PetCareX</div>
+      <div class="welcome-text">
+        <p>Chăm sóc trọn vẹn,<br><em>gắn bó dài lâu.</em></p>
+        <span>Đặt lịch khám, theo dõi sức khỏe và tìm đồ dùng cho thú cưng của bạn.</span>
+      </div>
+      <img class="companions" src="/companions.svg" alt="">
+    </aside>
+  } @else {
+    <app-nav />
+  }
+  <main [class.workspace]="!isAccess" tabindex="-1" id="content" #content><router-outlet /></main>
 </div>

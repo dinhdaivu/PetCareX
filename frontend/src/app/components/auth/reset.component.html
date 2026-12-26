@@ -1,14 +1,14 @@
 <div class="auth-bg">
   <div class="auth-card">
-    <h2>Đặt lại mật khẩu</h2>
+    <h1>Đặt lại mật khẩu</h1>
 
     <ng-container *ngIf="!linkValid">
-      <div class="error">Liên kết không hợp lệ. Vui lòng yêu cầu liên kết mới.</div>
+      <div role="alert" class="error">Liên kết không hợp lệ. Vui lòng yêu cầu liên kết mới.</div>
       <div class="actions"><a routerLink="/auth/forgot" class="btn primary">Yêu cầu liên kết mới</a></div>
     </ng-container>
 
     <ng-container *ngIf="done">
-      <div class="message">Mật khẩu đã được đặt lại thành công.</div>
+      <div role="status" class="message">Mật khẩu đã được đặt lại thành công.</div>
       <div class="actions"><a routerLink="/auth/login" class="btn primary">Đăng nhập</a></div>
     </ng-container>
 
@@ -29,7 +29,7 @@
         </button>
       </div>
 
-      <div class="error" *ngIf="error">{{ error }}</div>
+      <div role="alert" class="error" *ngIf="error">{{ error }}</div>
     </form>
   </div>
 </div>

@@ -2,13 +2,13 @@
   <!-- Header -->
   <div class="list-header">
     <div class="header-top">
-      <h2>Quản lý Nhân viên</h2>
+      <h1>Nhân viên</h1>
       <div class="header-buttons">
         <button class="btn btn-secondary" (click)="navigateToSalary()" title="Quản lý lương nhân viên">
-          <i class="fas fa-dollar-sign"></i> Quản lý Lương
+          <i class="fas fa-dollar-sign"></i> Bảng lương
         </button>
         <button class="btn btn-primary" (click)="createEmployee()">
-          <i class="fas fa-plus"></i> Thêm Nhân viên
+          <i class="fas fa-plus"></i> Thêm nhân viên
         </button>
       </div>
     </div>
@@ -16,9 +16,9 @@
     <!-- Search and Filters -->
     <div class="filters-section">
       <div class="search-box">
-        <input type="text" placeholder="Tìm kiếm theo tên, số điện thoại hoặc mã nhân viên..."
+        <input type="text" aria-label="Tìm kiếm theo tên, số điện thoại hoặc mã nhân viên" placeholder="Tìm kiếm theo tên, số điện thoại hoặc mã nhân viên..."
           [(ngModel)]="filter.search" (input)="onSearch()" class="search-input" />
-        <button class="search-btn" (click)="onSearch()">
+        <button class="search-btn" aria-label="Tìm nhân viên" (click)="onSearch()">
           <i class="fas fa-search"></i>
         </button>
       </div>
@@ -26,7 +26,7 @@
       <div class="filters-row">
         <div class="filter-group">
           <label>Chi nhánh:</label>
-          <select [(ngModel)]="filter.maChiNhanh" (change)="onFilterChange()" class="filter-select">
+          <select aria-label="Chi nhánh" [(ngModel)]="filter.maChiNhanh" (change)="onFilterChange()" class="filter-select">
             <option value="">Tất cả chi nhánh</option>
             <option *ngFor="let branch of branches" [value]="branch.MaChiNhanh">
               {{ branch.TenChiNhanh }}
@@ -36,7 +36,7 @@
 
         <div class="filter-group">
           <label>Loại nhân viên:</label>
-          <select [(ngModel)]="filter.loaiNhanVien" (change)="onFilterChange()" class="filter-select">
+          <select aria-label="Loại nhân viên" [(ngModel)]="filter.loaiNhanVien" (change)="onFilterChange()" class="filter-select">
             <option value="">Tất cả loại</option>
             <option *ngFor="let type of employeeTypes" [value]="type.value">
               {{ type.label }}
@@ -51,7 +51,7 @@
     </div>
 
     <!-- Bulk Actions -->
-    <div class="bulk-actions" *ngIf="showBulkActions" [@slideIn]>
+    <div class="bulk-actions" *ngIf="showBulkActions">
       <div class="bulk-info">
         <strong>{{ selectedEmployees.size }} nhân viên được chọn</strong>
       </div>
@@ -65,7 +65,7 @@
         </select>
 
         <button class="btn btn-success" (click)="bulkAssignBranch()" [disabled]="!bulkBranch">
-          <i class="fas fa-exchange-alt"></i> Chuyển Chi nhánh
+          <i class="fas fa-exchange-alt"></i> Chuyển chi nhánh
         </button>
       </div>
     </div>
@@ -95,42 +95,42 @@
       <thead>
         <tr>
           <th class="checkbox-col">
-            <input type="checkbox" (change)="toggleSelectAll($event)"
+            <input aria-label="Chọn tất cả nhân viên" type="checkbox" (change)="toggleSelectAll($event)"
               [checked]="selectedEmployees.size === employees.length && employees.length > 0" />
           </th>
-          <th class="sortable center-col" (click)="onSortChange('MaNhanVien')">
+          <th class="sortable center-col"><button class="sort-control" (click)="onSortChange('MaNhanVien')">
             Mã NV
             <span class="sort-icon">{{ getSortIcon('MaNhanVien') }}</span>
-          </th>
-          <th class="sortable center-col" (click)="onSortChange('HoTen')">
-            Họ Tên
+          </button></th>
+          <th class="sortable center-col"><button class="sort-control" (click)="onSortChange('HoTen')">
+            Họ tên
             <span class="sort-icon">{{ getSortIcon('HoTen') }}</span>
-          </th>
-          <th class="sortable center-col" (click)="onSortChange('SDT')">
-            Số Điện Thoại
+          </button></th>
+          <th class="sortable center-col"><button class="sort-control" (click)="onSortChange('SDT')">
+            Số điện thoại
             <span class="sort-icon">{{ getSortIcon('SDT') }}</span>
-          </th>
-          <th class="center-col">Loại Nhân viên</th>
-          <th class="sortable center-col" (click)="onSortChange('MaChiNhanh')">
-            Chi Nhánh
+          </button></th>
+          <th class="center-col">Loại nhân viên</th>
+          <th class="sortable center-col"><button class="sort-control" (click)="onSortChange('MaChiNhanh')">
+            Chi nhánh
             <span class="sort-icon">{{ getSortIcon('MaChiNhanh') }}</span>
-          </th>
+          </button></th>
 
-          <th class="sortable center-col" (click)="onSortChange('LuongCoBan')">
+          <th class="sortable center-col"><button class="sort-control" (click)="onSortChange('LuongCoBan')">
             Lương
             <span class="sort-icon">{{ getSortIcon('LuongCoBan') }}</span>
-          </th>
-          <th class="sortable date-col" (click)="onSortChange('NgayVaoLam')">
-            Ngày Vào Làm
+          </button></th>
+          <th class="sortable date-col"><button class="sort-control" (click)="onSortChange('NgayVaoLam')">
+            Ngày vào làm
             <span class="sort-icon">{{ getSortIcon('NgayVaoLam') }}</span>
-          </th>
-          <th class="actions-col">Thao Tác</th>
+          </button></th>
+          <th class="actions-col">Thao tác</th>
         </tr>
       </thead>
       <tbody>
         <tr *ngFor="let employee of employees" [class.selected]="isSelected(employee.MaNhanVien)">
           <td class="checkbox-col">
-            <input type="checkbox" [checked]="isSelected(employee.MaNhanVien)"
+            <input [attr.aria-label]="'Chọn ' + employee.HoTen" type="checkbox" [checked]="isSelected(employee.MaNhanVien)"
               (change)="toggleSelection(employee.MaNhanVien)" />
           </td>
           <td class="center-cell"><strong>{{ employee.MaNhanVien }}</strong></td>
@@ -144,11 +144,11 @@
           <td class="center-cell">{{ employee.MaChiNhanh }}</td>
 
           <td class="salary center-cell" title="{{ employee.LuongCoBan }}">
-            {{ formatCurrency(employee.LuongCoBan || 0) }}
+            {{ employee.LuongCoBan == null ? '—' : formatCurrency(employee.LuongCoBan) }}
           </td>
           <td class="center-cell">{{ formatDate(employee.NgayVaoLam) }}</td>
           <td class="actions">
-            <button class="btn btn-sm btn-info" (click)="viewEmployee(employee.MaNhanVien)" title="Xem chi tiết">
+            <button class="btn btn-sm btn-info" (click)="selectedEmployee = employee" title="Xem chi tiết">
               <i class="fas fa-eye"></i>
             </button>
             <button class="btn btn-sm btn-warning" (click)="editEmployee(employee.MaNhanVien)" title="Chỉnh sửa">
@@ -173,7 +173,7 @@
     <div class="pagination-controls">
       <div class="page-size-selector">
         <label>Hiển thị:</label>
-        <select [(ngModel)]="filter.limit" (change)="onPageSizeChange()" class="page-size">
+        <select aria-label="Hiển thị" [(ngModel)]="filter.limit" (change)="onPageSizeChange()" class="page-size">
           <option [value]="10">10 / trang</option>
           <option [value]="20">20 / trang</option>
           <option [value]="50">50 / trang</option>
@@ -195,7 +195,7 @@
 
         <!-- Page Numbers -->
         <button *ngFor="let page of getPageNumbers()" class="pagination-btn page-number"
-          [class.active]="page === filter.page" (click)="onPageChange(page)">
+          [attr.aria-pressed]="page === filter.page" [class.active]="page === filter.page" (click)="onPageChange(page)">
           {{ page }}
         </button>
 
@@ -213,4 +213,21 @@
       </div>
     </div>
   </div>
+</div>
+<div class="modal-overlay" *ngIf="selectedEmployee as employee" appModalFocus="selectedEmployee" (keydown.escape)="selectedEmployee = null" (click)="selectedEmployee = null">
+  <section class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ employee.HoTen }}</h2>
+      <button class="close-btn" aria-label="Đóng" (click)="selectedEmployee = null"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <dl>
+      <dt>Mã nhân viên</dt><dd>{{ employee.MaNhanVien }}</dd>
+      <dt>Loại nhân viên</dt><dd>{{ employee.LoaiNhanVien }}</dd>
+      <dt>Số điện thoại</dt><dd>{{ employee.SDT || '—' }}</dd>
+      <dt>Chi nhánh</dt><dd>{{ employee.MaChiNhanh || '—' }}</dd>
+      <dt>Ngày vào làm</dt><dd>{{ formatDate(employee.NgayVaoLam) }}</dd>
+      <dt>Lương cơ bản</dt><dd>{{ employee.LuongCoBan == null ? '—' : formatCurrency(employee.LuongCoBan) }}</dd>
+    </dl>
+    <button class="btn-primary" (click)="editEmployee(employee.MaNhanVien)">Chỉnh sửa</button>
+  </section>
 </div>

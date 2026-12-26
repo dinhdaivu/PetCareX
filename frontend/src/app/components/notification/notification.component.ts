@@ -8,7 +8,7 @@ import { Subscription } from 'rxjs';
     standalone: true,
     imports: [CommonModule],
     template: `
-    <div class="notification-container">
+    <div class="notification-container" role="status">
       <div 
         *ngFor="let notification of notifications" 
         class="notification"
@@ -16,16 +16,15 @@ import { Subscription } from 'rxjs';
         [class.notification-error]="notification.type === 'error'"
         [class.notification-warning]="notification.type === 'warning'"
         [class.notification-info]="notification.type === 'info'"
-        [@slideIn]
       >
-        <i class="notification-icon" 
+        <i class="notification-icon fa-solid"
            [class.fa-check-circle]="notification.type === 'success'"
            [class.fa-exclamation-circle]="notification.type === 'error'"
            [class.fa-exclamation-triangle]="notification.type === 'warning'"
            [class.fa-info-circle]="notification.type === 'info'"
         ></i>
         <span class="notification-message">{{ notification.message }}</span>
-        <button class="notification-close" (click)="remove(notification.id)">
+        <button aria-label="Đóng thông báo" class="notification-close" (click)="remove(notification.id)">
           <i class="fa-solid fa-times"></i>
         </button>
       </div>
@@ -40,7 +39,7 @@ import { Subscription } from 'rxjs';
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-width: 400px;
+      max-width: min(400px, 88vw);
     }
 
     .notification {
@@ -53,7 +52,7 @@ import { Subscription } from 'rxjs';
       background: white;
       border-left: 4px solid;
       animation: slideIn 0.3s ease-out;
-      min-width: 300px;
+      min-width: min(300px, 88vw);
     }
 
     @keyframes slideIn {

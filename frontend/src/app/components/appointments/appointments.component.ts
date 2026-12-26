@@ -1,3 +1,4 @@
+import { ModalFocusDirective } from '../modal-focus.directive';
 import { calendarDate } from '../../utils/calendar-date';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { ConfirmationService } from '../../services/confirmation.service';
 @Component({
     selector: 'app-appointments',
     standalone: true,
-    imports: [CommonModule, FormsModule],
+    imports: [ModalFocusDirective, CommonModule, FormsModule],
     templateUrl: './appointments.component.html',
     styleUrls: ['./appointments.component.css'],
 })

@@ -1,3 +1,6 @@
+import { NotificationService } from '../../../services/notification.service';
+import { ModalFocusDirective } from '../../modal-focus.directive';
+import { PaginationComponent } from '../../pagination/pagination.component';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -6,7 +9,7 @@ import { DoctorService } from '../../../services/doctor.service';
 @Component({
   selector: 'app-pet-examination-search',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [ModalFocusDirective, CommonModule, FormsModule, PaginationComponent],
   templateUrl: './pet-examination-search.component.html',
   styleUrls: ['./pet-examination-search.component.css'],
 })
@@ -20,6 +23,7 @@ export class PetExaminationSearchComponent implements OnInit {
     take: 10,
   };
   isLoading = false;
+  failed = false;
   totalResults = 0;
   currentPage = 1;
   hasSearched = false;
@@ -28,7 +32,7 @@ export class PetExaminationSearchComponent implements OnInit {
   selectedExamination: any = null;
   isLoadingDetails = false;
 
-  constructor(private doctorService: DoctorService) { }
+  constructor(private notificationService: NotificationService, private doctorService: DoctorService) { }
 
   ngOnInit(): void {
     // Load all examinations by default
@@ -37,6 +41,7 @@ export class PetExaminationSearchComponent implements OnInit {
 
   searchExaminations(): void {
     this.hasSearched = true;
+    this.failed = false;
     this.isLoading = true;
     this.doctorService.searchPetExaminations(this.searchParams).subscribe({
       next: (response: any) => {
@@ -45,7 +50,7 @@ export class PetExaminationSearchComponent implements OnInit {
         this.isLoading = false;
       },
       error: (error: any) => {
-        console.error('Error searching examinations:', error);
+        this.failed = true;
         this.isLoading = false;
       },
     });
@@ -73,13 +78,6 @@ export class PetExaminationSearchComponent implements OnInit {
     return Math.ceil(this.totalResults / this.searchParams.take);
   }
 
-  get pages(): number[] {
-    const pages = [];
-    for (let i = 1; i <= this.totalPages; i++) {
-      pages.push(i);
-    }
-    return pages;
-  }
 
   // View examination details
   viewExaminationDetails(exam: any): void {
@@ -92,7 +90,7 @@ export class PetExaminationSearchComponent implements OnInit {
       error: (error: any) => {
         console.error('Error loading examination details:', error);
         this.isLoadingDetails = false;
-        alert('Không thể tải chi tiết hồ sơ khám');
+        this.notificationService.error('Không thể tải chi tiết hồ sơ khám');
       },
     });
   }

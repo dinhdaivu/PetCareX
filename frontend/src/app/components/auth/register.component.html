@@ -1,10 +1,10 @@
-﻿<div class="auth-bg">
+<div class="auth-bg">
   <div class="auth-card">
-  <h2>Tạo tài khoản</h2>
+  <h1>Tạo tài khoản</h1>
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
     <label>
       Họ & tên
-      <input type="text" formControlName="name" placeholder="Nguyễn Văn A" />
+      <input type="text" autocomplete="name" formControlName="name" placeholder="Nguyễn Văn A" />
     </label>
     <div class="field-error" *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
       Vui lòng nhập họ tên
@@ -12,7 +12,7 @@
 
     <label>
       Email
-      <input type="email" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      <input type="email" formControlName="email" placeholder="ban@example.com" autocomplete="email" />
     </label>
     <div class="field-error" *ngIf="form.get('email')?.invalid && form.get('email')?.touched">
       <span *ngIf="form.get('email')?.errors?.['required']">Vui lòng nhập email</span>
@@ -21,7 +21,7 @@
 
     <label>
       Tên đăng nhập
-      <input type="text" formControlName="username" placeholder="username" autocomplete="username" />
+      <input type="text" formControlName="username" placeholder="Tên đăng nhập" autocomplete="username" />
     </label>
     <div class="field-error" *ngIf="form.get('username')?.invalid && form.get('username')?.touched">
       Vui lòng nhập tên đăng nhập
@@ -29,7 +29,7 @@
 
     <label>
       Mật khẩu
-      <input type="password" formControlName="password" placeholder="Ít nhất 6 ký tự" />
+      <input type="password" autocomplete="new-password" formControlName="password" placeholder="Ít nhất 6 ký tự" />
     </label>
     <div class="field-error" *ngIf="form.get('password')?.invalid && form.get('password')?.touched">
       <span *ngIf="form.get('password')?.errors?.['required']">Vui lòng nhập mật khẩu</span>
@@ -38,7 +38,7 @@
 
     <label>
       Xác nhận mật khẩu
-      <input type="password" formControlName="confirm" placeholder="Nhập lại mật khẩu" />
+      <input type="password" autocomplete="new-password" formControlName="confirm" placeholder="Nhập lại mật khẩu" />
     </label>
     <div class="field-error" *ngIf="form.get('confirm')?.invalid && form.get('confirm')?.touched">
       Vui lòng xác nhận mật khẩu
@@ -49,10 +49,10 @@
         <span *ngIf="loading" class="spinner"></span>
         {{ loading ? "Đang xử lý..." : "Đăng ký" }}
       </button>
-      <a routerLink="/auth/login" class="btn primary" style="text-align:center;">Đã có tài khoản</a>
+      <a routerLink="/auth/login" class="btn ghost">Đã có tài khoản? Đăng nhập</a>
     </div>
 
-    <div class="error" *ngIf="error">{{ error }}</div>
+    <div role="alert" class="error" *ngIf="error">{{ error }}</div>
   </form>
   </div>
 </div>

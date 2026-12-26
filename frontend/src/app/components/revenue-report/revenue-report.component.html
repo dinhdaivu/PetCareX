@@ -2,7 +2,7 @@
   <!-- Page Header -->
   <div class="page-header">
     <div class="header-content">
-      <h1 class="page-title"><i class="fas fa-chart-pie"></i> Báo Cáo Doanh Thu Chi Nhánh</h1>
+      <h1 class="page-title"><i class="fas fa-chart-pie"></i> Báo cáo doanh thu chi nhánh</h1>
     </div>
   </div>
 
@@ -26,7 +26,7 @@
           <i class="fas fa-wallet"></i>
         </div>
         <div class="metric-content">
-          <h4>Tổng Doanh Thu</h4>
+          <h4>Tổng doanh thu</h4>
           <p class="metric-value">{{ formatCurrency(totalRevenue) }}</p>
         </div>
       </div>
@@ -36,7 +36,7 @@
           <i class="fas fa-receipt"></i>
         </div>
         <div class="metric-content">
-          <h4>Tổng Giao Dịch</h4>
+          <h4>Tổng giao dịch</h4>
           <p class="metric-value">{{ totalTransactions }}</p>
         </div>
       </div>
@@ -46,7 +46,7 @@
           <i class="fas fa-building"></i>
         </div>
         <div class="metric-content">
-          <h4>Số Chi Nhánh</h4>
+          <h4>Số chi nhánh</h4>
           <p class="metric-value">{{ totalBranches }}</p>
         </div>
       </div>
@@ -56,7 +56,7 @@
           <i class="fas fa-chart-line"></i>
         </div>
         <div class="metric-content">
-          <h4>Trung Bình / Giao Dịch</h4>
+          <h4>Trung bình / giao dịch</h4>
           <p class="metric-value">{{ formatCurrency(averageTransaction) }}</p>
         </div>
       </div>
@@ -66,47 +66,48 @@
   <!-- Tabs Navigation -->
   <div class="tabs-section">
     <div class="tabs-header">
-      <button [class.active]="activeTab === 'overview'" (click)="switchTab('overview')" class="tab-btn">
-        <i class="fas fa-chart-pie"></i> Tổng Quan
+      <button [attr.aria-pressed]="activeTab === 'overview'" [class.active]="activeTab === 'overview'" (click)="switchTab('overview')" class="tab-btn">
+        <i class="fas fa-chart-pie"></i> Tổng quan
       </button>
-      <button [class.active]="activeTab === 'details'" (click)="switchTab('details')" class="tab-btn">
-        <i class="fas fa-list"></i> Chi Tiết
+      <button [attr.aria-pressed]="activeTab === 'details'" [class.active]="activeTab === 'details'" (click)="switchTab('details')" class="tab-btn">
+        <i class="fas fa-list"></i> Chi tiết
       </button>
-      <button [class.active]="activeTab === 'monthly'" (click)="switchTab('monthly')" class="tab-btn">
-        <i class="fas fa-calendar"></i> Theo Tháng
+      <button [attr.aria-pressed]="activeTab === 'monthly'" [class.active]="activeTab === 'monthly'" (click)="switchTab('monthly')" class="tab-btn">
+        <i class="fas fa-calendar"></i> Theo tháng
       </button>
-      <button [class.active]="activeTab === 'services'" (click)="switchTab('services')" class="tab-btn">
-        <i class="fas fa-stethoscope"></i> Top Dịch Vụ
+      <button [attr.aria-pressed]="activeTab === 'services'" [class.active]="activeTab === 'services'" (click)="switchTab('services')" class="tab-btn">
+        <i class="fas fa-stethoscope"></i> Top dịch vụ
       </button>
     </div>
 
+    <div *ngIf="error" class="alert alert-error" role="alert">{{ error }}</div>
     <!-- Filter Bar -->
     <div class="filter-bar">
       <div class="filter-item">
-        <label>Chi Nhánh</label>
-        <select [(ngModel)]="selectedBranch" (change)="onBranchChange()" class="form-control">
-          <option value="">-- Chọn Chi Nhánh --</option>
+        <label>Chi nhánh</label>
+        <select aria-label="Chi nhánh" [(ngModel)]="selectedBranch" (change)="onBranchChange()" class="form-control">
+          <option value="">Tất cả chi nhánh</option>
           <option *ngFor="let b of branches" [value]="b.MaChiNhanh">{{ b.TenChiNhanh }}</option>
         </select>
       </div>
 
       <div class="filter-item">
-        <label>Từ Ngày</label>
-        <input type="date" [(ngModel)]="startDate" class="form-control" (change)="onSearchDateRange()" />
+        <label>Từ ngày</label>
+        <input aria-label="Từ ngày" type="date" [(ngModel)]="startDate" class="form-control" />
       </div>
 
       <div class="filter-item">
-        <label>Đến Ngày</label>
-        <input type="date" [(ngModel)]="endDate" class="form-control" (change)="onSearchDateRange()" />
+        <label>Đến ngày</label>
+        <input aria-label="Đến ngày" type="date" [(ngModel)]="endDate" class="form-control" />
       </div>
 
       <button class="btn btn-primary" (click)="onSearchDateRange()">
-        <i class="fas fa-search"></i> Tìm Kiếm
+        <i class="fas fa-search"></i> Tìm kiếm
       </button>
     </div>
 
     <!-- Tab Content inside tabs-section -->
-    <ng-container *ngIf="!loading">
+    <ng-container *ngIf="!loading && !error">
       <!-- Overview Tab -->
       <div *ngIf="activeTab === 'overview'" class="tab-content overview-tab">
         <div class="branch-cards-grid">
@@ -118,16 +119,16 @@
             <div class="card-body">
               <div class="stat-row">
                 <div class="stat-item">
-                  <span class="stat-label">Doanh Thu</span>
+                  <span class="stat-label">Doanh thu</span>
                   <span class="stat-value revenue">{{ formatCurrency(report.TotalRevenue) }}</span>
                 </div>
                 <div class="stat-item">
-                  <span class="stat-label">Giao Dịch</span>
+                  <span class="stat-label">Giao dịch</span>
                   <span class="stat-value">{{ report.TransactionCount }}</span>
                 </div>
               </div>
               <div class="stat-item full-width">
-                <span class="stat-label">Trung Bình / Giao Dịch</span>
+                <span class="stat-label">Trung bình / giao dịch</span>
                 <span class="stat-value">{{ formatCurrency(report.AverageTransactionValue) }}</span>
               </div>
               <div class="progress-bar">
@@ -142,17 +143,17 @@
       <div *ngIf="activeTab === 'details'" class="tab-content">
         <div class="table-section">
           <div class="table-header">
-            <h3>Chi Tiết Doanh Thu</h3>
+            <h3>Chi tiết doanh thu</h3>
           </div>
           <div class="table-responsive">
             <table class="report-table">
               <thead>
                 <tr>
-                  <th><i class="fas fa-building"></i> Chi Nhánh</th>
-                  <th class="text-right"><i class="fas fa-wallet"></i> Doanh Thu</th>
-                  <th class="text-right"><i class="fas fa-receipt"></i> Giao Dịch</th>
-                  <th class="text-right"><i class="fas fa-calculator"></i> Trung Bình</th>
-                  <th><i class="fas fa-circle-notch"></i> Tỷ Lệ</th>
+                  <th><i class="fas fa-building"></i> Chi nhánh</th>
+                  <th class="text-right"><i class="fas fa-wallet"></i> Doanh thu</th>
+                  <th class="text-right"><i class="fas fa-receipt"></i> Giao dịch</th>
+                  <th class="text-right"><i class="fas fa-calculator"></i> Trung bình</th>
+                  <th><i class="fas fa-circle-notch"></i> Tỷ lệ</th>
                 </tr>
               </thead>
               <tbody>
@@ -179,10 +180,18 @@
 
       <!-- Monthly Tab -->
       <div *ngIf="activeTab === 'monthly'" class="tab-content">
-        <div class="alert alert-info">
-          <i class="fas fa-info-circle"></i>
-          Báo cáo theo tháng đang được phát triển. Vui lòng quay lại sau.
+        <div class="table-responsive" *ngIf="monthly.length">
+          <table>
+            <thead><tr><th>Tháng</th><th class="text-right">Doanh thu</th></tr></thead>
+            <tbody>
+              <tr *ngFor="let row of monthly">
+                <td>{{ row.period }}</td>
+                <td class="text-right">{{ formatCurrency(row.revenue) }}</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+        <p class="notice" *ngIf="!monthly.length">Không có doanh thu trong khoảng thời gian này.</p>
       </div>
 
       <!-- Services Tab -->
@@ -199,9 +208,9 @@
               <i class="fas fa-star"></i>
             </div>
             <div class="service-content">
-              <h4>{{ service.TenDichVu || 'Dịch Vụ' }}</h4>
+              <h4>{{ service.TenDichVu || 'Dịch vụ' }}</h4>
               <p class="service-revenue">{{ formatCurrency(service.TotalRevenue) }}</p>
-              <span class="service-rank">Top Dịch Vụ</span>
+              <span class="service-rank">Top dịch vụ</span>
             </div>
           </div>
         </div>

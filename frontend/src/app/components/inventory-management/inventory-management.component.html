@@ -2,7 +2,7 @@
   <!-- Header -->
   <div class="page-header">
     <div class="header-content">
-      <h1><i class="fas fa-boxes"></i> Quản Lý Kho Hàng</h1>
+      <h1><i class="fas fa-boxes"></i> Quản lý kho hàng</h1>
     </div>
   </div>
 
@@ -11,7 +11,7 @@
     <div class="summary-card revenue">
       <div class="card-icon"><i class="fas fa-coins"></i></div>
       <div class="card-content">
-        <h4>Giá Trị Kho</h4>
+        <h4>Giá trị kho</h4>
         <p class="card-value">{{ formatCurrency(summary.summary.totalValue) }}</p>
         <span class="card-trend">Tổng giá trị hàng tồn kho</span>
       </div>
@@ -29,7 +29,7 @@
     <div class="summary-card branches">
       <div class="card-icon"><i class="fas fa-building"></i></div>
       <div class="card-content">
-        <h4>Chi Nhánh</h4>
+        <h4>Chi nhánh</h4>
         <p class="card-value">{{ summary.summary.totalBranches }}</p>
         <span class="card-trend">Số chi nhánh quản lý</span>
       </div>
@@ -38,9 +38,9 @@
     <div class="summary-card average">
       <div class="card-icon"><i class="fas fa-exclamation-triangle"></i></div>
       <div class="card-content">
-        <h4>Cảnh Báo</h4>
+        <h4>Cảnh báo</h4>
         <p class="card-value">{{ summary.summary.lowStockCount + summary.summary.outOfStockCount }}</p>
-        <span class="card-trend">{{ summary.summary.criticalItems || 0 }} hết hàng</span>
+        <span class="card-trend">{{ summary.summary.outOfStockCount || 0 }} hết hàng</span>
       </div>
     </div>
   </div>
@@ -48,17 +48,17 @@
   <!-- Tabs Navigation -->
   <div class="tabs-section">
     <div class="tabs-header">
-      <button [class.active]="activeTab === 'overview'" (click)="switchTab('overview')" class="tab-btn">
-        <i class="fas fa-chart-pie"></i> Tồn Kho
+      <button [attr.aria-pressed]="activeTab === 'overview'" [class.active]="activeTab === 'overview'" (click)="switchTab('overview')" class="tab-btn">
+        <i class="fas fa-chart-pie"></i> Tồn kho
       </button>
-      <button [class.active]="activeTab === 'alerts'" (click)="switchTab('alerts')" class="tab-btn">
-        <i class="fas fa-bell"></i> Cảnh Báo ({{ lowStockAlerts.length || 0 }})
+      <button [attr.aria-pressed]="activeTab === 'alerts'" [class.active]="activeTab === 'alerts'" (click)="switchTab('alerts')" class="tab-btn">
+        <i class="fas fa-bell"></i> Cảnh báo ({{ lowStockAlerts.length || 0 }})
       </button>
-      <button [class.active]="activeTab === 'transactions'" (click)="switchTab('transactions')" class="tab-btn">
+      <button [attr.aria-pressed]="activeTab === 'transactions'" [class.active]="activeTab === 'transactions'" (click)="switchTab('transactions')" class="tab-btn">
         <i class="fas fa-exchange-alt"></i> Nhập/Xuất
       </button>
-      <button [class.active]="activeTab === 'search'" (click)="switchTab('search')" class="tab-btn">
-        <i class="fas fa-search"></i> Tìm Kiếm
+      <button [attr.aria-pressed]="activeTab === 'search'" [class.active]="activeTab === 'search'" (click)="switchTab('search')" class="tab-btn">
+        <i class="fas fa-search"></i> Tìm kiếm
       </button>
     </div>
 
@@ -68,11 +68,11 @@
         <!-- Branch Filter -->
         <div class="filter-group">
           <label class="filter-label">
-            <i class="fas fa-building"></i> Chi Nhánh
+            <i class="fas fa-building"></i> Chi nhánh
           </label>
           <div class="select-wrapper">
-            <select [(ngModel)]="filterBranch" class="filter-select">
-              <option value="">Tất Cả Chi Nhánh</option>
+            <select aria-label="Chi nhánh" [(ngModel)]="filterBranch" class="filter-select">
+              <option value="">Tất cả chi nhánh</option>
               <option *ngFor="let branch of branches" [value]="branch.MaChiNhanh">
                 {{ branch.TenChiNhanh }}
               </option>
@@ -84,14 +84,14 @@
         <!-- Status Filter -->
         <div class="filter-group">
           <label class="filter-label">
-            <i class="fas fa-circle-notch"></i> Trạng Thái
+            <i class="fas fa-circle-notch"></i> Trạng thái
           </label>
           <div class="select-wrapper">
-            <select [(ngModel)]="filterStatus" class="filter-select">
-              <option value="">Tất Cả Trạng Thái</option>
-              <option value="in-stock">✓ Có Hàng</option>
-              <option value="low-stock">⚠ Sắp Hết</option>
-              <option value="out-of-stock">✗ Hết Hàng</option>
+            <select aria-label="Trạng thái" [(ngModel)]="filterStatus" class="filter-select">
+              <option value="">Tất cả trạng thái</option>
+              <option value="in-stock">✓ Có hàng</option>
+              <option value="low-stock">⚠ Sắp hết</option>
+              <option value="out-of-stock">✗ Hết hàng</option>
             </select>
             <i class="fas fa-chevron-down select-icon"></i>
           </div>
@@ -99,11 +99,11 @@
 
         <!-- Action Buttons -->
         <div class="filter-actions">
-          <button (click)="applyFilters()" class="btn btn-filter-search">
-            <i class="fas fa-search"></i> Tìm Kiếm
+          <button (click)="applyFilters()" class="btn btn-primary">
+            <i class="fas fa-search"></i> Tìm kiếm
           </button>
           <button (click)="resetFilters()" class="btn btn-filter-reset">
-            <i class="fas fa-redo"></i> Đặt Lại
+            <i class="fas fa-redo"></i> Đặt lại
           </button>
         </div>
       </div>
@@ -123,7 +123,7 @@
       <div class="inventory-list-container" *ngIf="inventories.length > 0">
         <div class="list-header">
           <div class="header-info">
-            <h3><i class="fas fa-list"></i> Danh Sách Tồn Kho</h3>
+            <h3><i class="fas fa-list"></i> Danh sách tồn kho</h3>
             <span class="result-badge">{{ totalItems }} sản phẩm</span>
           </div>
           <div class="pagination-info">
@@ -144,7 +144,7 @@
               <span class="status-badge-small" [ngClass]="'status-' + inv.Status.toLowerCase().replace(' ', '-')">
                 <i
                   [ngClass]="inv.Status === 'Out of Stock' ? 'fas fa-times' : inv.Status === 'Low Stock' ? 'fas fa-exclamation' : 'fas fa-check'"></i>
-                {{ inv.Status === 'Out of Stock' ? 'Hết Hàng' : inv.Status === 'Low Stock' ? 'Sắp Hết' : 'Có Hàng' }}
+                {{ inv.Status === 'Out of Stock' ? 'Hết hàng' : inv.Status === 'Low Stock' ? 'Sắp hết' : 'Có hàng' }}
               </span>
             </div>
 
@@ -153,7 +153,7 @@
               <div class="product-section">
                 <div class="product-info">
                   <h4 class="product-name">{{ inv.TenSanPham }}</h4>
-                  <p class="product-type">{{ inv.LoaiSanPham || 'Hàng Hóa' }}</p>
+                  <p class="product-type">{{ inv.TenChiNhanh || inv.MaChiNhanh }} · {{ inv.LoaiSanPham || 'Hàng hóa' }}</p>
                 </div>
               </div>
 
@@ -162,7 +162,7 @@
                 <div class="stat-item">
                   <span class="stat-icon"><i class="fas fa-shopping-cart"></i></span>
                   <div class="stat-content">
-                    <p class="stat-label">Số Lượng</p>
+                    <p class="stat-label">Số lượng</p>
                     <p class="stat-value" [ngClass]="{ 'critical': inv.SoLuong === 0, 'warning': inv.SoLuong < 20 }">{{
                       inv.SoLuong }}</p>
                   </div>
@@ -171,7 +171,7 @@
                 <div class="stat-item">
                   <span class="stat-icon"><i class="fas fa-tag"></i></span>
                   <div class="stat-content">
-                    <p class="stat-label">Đơn Giá</p>
+                    <p class="stat-label">Đơn giá</p>
                     <p class="stat-value">{{ formatCurrency(inv.GiaThanh) }}</p>
                   </div>
                 </div>
@@ -179,7 +179,7 @@
                 <div class="stat-item">
                   <span class="stat-icon"><i class="fas fa-calculator"></i></span>
                   <div class="stat-content">
-                    <p class="stat-label">Tổng Giá</p>
+                    <p class="stat-label">Tổng giá</p>
                     <p class="stat-value price">{{ formatCurrency(inv.TotalValue) }}</p>
                   </div>
                 </div>
@@ -188,12 +188,8 @@
 
             <!-- Card Footer with Actions -->
             <div class="card-footer">
-              <button class="action-btn edit-btn" title="Xem chi tiết">
-                <i class="fas fa-eye"></i> Xem
-              </button>
-              <button class="action-btn adjust-btn" title="Điều chỉnh kho">
-                <i class="fas fa-edit"></i> Điều Chỉnh
-              </button>
+              <button class="btn" (click)="prepareAdjustment(inv, 'import')"><i class="fas fa-arrow-down"></i> Nhập kho</button>
+              <button class="btn" (click)="prepareAdjustment(inv, 'export')"><i class="fas fa-arrow-up"></i> Xuất kho</button>
             </div>
           </div>
         </div>
@@ -202,7 +198,7 @@
       <!-- Empty State -->
       <div *ngIf="inventories.length === 0" class="empty-state">
         <div class="empty-icon"><i class="fas fa-inbox"></i></div>
-        <h3>Không Có Dữ Liệu Kho Hàng</h3>
+        <h3>Không có dữ liệu kho hàng</h3>
         <p>Hệ thống chưa có thông tin tồn kho</p>
       </div>
 
@@ -232,7 +228,7 @@
             <p class="alert-branch"><i class="fas fa-map-marker-alt"></i> {{ alert.TenChiNhanh }}</p>
             <div class="alert-stats">
               <div class="stat">
-                <span class="stat-label">Tồn Kho</span>
+                <span class="stat-label">Tồn kho</span>
                 <span class="stat-value">{{ alert.CurrentStock }}</span>
               </div>
               <div class="stat">
@@ -240,7 +236,7 @@
                 <span class="stat-value negative">{{ alert.DeficitCount }}</span>
               </div>
               <div class="stat">
-                <span class="stat-label">Đề Xuất</span>
+                <span class="stat-label">Đề xuất</span>
                 <span class="stat-value">{{ alert.ReorderQuantity }}</span>
               </div>
             </div>
@@ -251,7 +247,7 @@
       <!-- No Alerts -->
       <div *ngIf="!lowStockAlerts || lowStockAlerts.length === 0" class="empty-state">
         <div class="empty-icon"><i class="fas fa-check-circle"></i></div>
-        <h3>Không Có Cảnh Báo</h3>
+        <h3>Không có cảnh báo</h3>
         <p>Tất cả sản phẩm đều có đủ hàng</p>
       </div>
     </div>
@@ -266,7 +262,7 @@
               <i class="fas fa-arrow-down"></i>
             </div>
             <div class="header-content">
-              <h3>Nhập Kho</h3>
+              <h3>Nhập kho</h3>
               <p>Nhập hàng hóa vào kho</p>
             </div>
           </div>
@@ -275,11 +271,11 @@
             <!-- Branch Select -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-building"></i> Chi Nhánh
+                <i class="fas fa-building"></i> Chi nhánh
               </label>
               <div class="input-wrapper">
-                <select [(ngModel)]="importData.MaChiNhanh" class="form-input form-select">
-                  <option value="">-- Chọn Chi Nhánh --</option>
+                <select aria-label="Chi nhánh nhập kho" [(ngModel)]="importData.MaChiNhanh" class="form-input form-select">
+                  <option value="">-- Chọn chi nhánh --</option>
                   <option *ngFor="let b of branches" [value]="b.MaChiNhanh">
                     {{ b.TenChiNhanh }}
                   </option>
@@ -291,31 +287,31 @@
             <!-- Product Code Input -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-barcode"></i> Mã Sản Phẩm
+                <i class="fas fa-barcode"></i> Mã sản phẩm
               </label>
-              <input [(ngModel)]="importData.MaSanPham" type="number" placeholder="VD: 12345" class="form-input" />
+              <input [(ngModel)]="importData.MaSanPham" type="number" aria-label="Mã sản phẩm" placeholder="VD: 12345" class="form-input" />
             </div>
 
             <!-- Quantity Input -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-cubes"></i> Số Lượng
+                <i class="fas fa-cubes"></i> Số lượng
               </label>
-              <input [(ngModel)]="importData.SoLuong" type="number" placeholder="VD: 50" class="form-input" />
+              <input id="import-quantity" [(ngModel)]="importData.SoLuong" type="number" aria-label="Số lượng nhập" placeholder="VD: 50" class="form-input" />
             </div>
 
             <!-- Notes Textarea -->
             <div class="form-group full-width">
               <label class="form-label">
-                <i class="fas fa-sticky-note"></i> Ghi Chú
+                <i class="fas fa-sticky-note"></i> Ghi chú
               </label>
               <textarea [(ngModel)]="importData.GhiChu" placeholder="Nhập ghi chú nhập kho (tùy chọn)"
                 class="form-input form-textarea" rows="4"></textarea>
             </div>
 
             <!-- Submit Button -->
-            <button (click)="onImport()" class="btn-submit btn-import">
-              <i class="fas fa-check"></i> Nhập Kho
+            <button (click)="onImport()" class="btn-primary">
+              <i class="fas fa-check"></i> Nhập kho
             </button>
           </div>
         </div>
@@ -327,7 +323,7 @@
               <i class="fas fa-arrow-up"></i>
             </div>
             <div class="header-content">
-              <h3>Xuất Kho</h3>
+              <h3>Xuất kho</h3>
               <p>Xuất hàng hóa từ kho</p>
             </div>
           </div>
@@ -336,11 +332,11 @@
             <!-- Branch Select -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-building"></i> Chi Nhánh
+                <i class="fas fa-building"></i> Chi nhánh
               </label>
               <div class="input-wrapper">
-                <select [(ngModel)]="exportData.MaChiNhanh" class="form-input form-select">
-                  <option value="">-- Chọn Chi Nhánh --</option>
+                <select aria-label="Chi nhánh xuất kho" [(ngModel)]="exportData.MaChiNhanh" class="form-input form-select">
+                  <option value="">-- Chọn chi nhánh --</option>
                   <option *ngFor="let b of branches" [value]="b.MaChiNhanh">
                     {{ b.TenChiNhanh }}
                   </option>
@@ -352,31 +348,31 @@
             <!-- Product Code Input -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-barcode"></i> Mã Sản Phẩm
+                <i class="fas fa-barcode"></i> Mã sản phẩm
               </label>
-              <input [(ngModel)]="exportData.MaSanPham" type="number" placeholder="VD: 12345" class="form-input" />
+              <input [(ngModel)]="exportData.MaSanPham" type="number" aria-label="Mã sản phẩm" placeholder="VD: 12345" class="form-input" />
             </div>
 
             <!-- Quantity Input -->
             <div class="form-group">
               <label class="form-label">
-                <i class="fas fa-cubes"></i> Số Lượng
+                <i class="fas fa-cubes"></i> Số lượng
               </label>
-              <input [(ngModel)]="exportData.SoLuong" type="number" placeholder="VD: 25" class="form-input" />
+              <input id="export-quantity" [(ngModel)]="exportData.SoLuong" type="number" aria-label="Số lượng xuất" placeholder="VD: 25" class="form-input" />
             </div>
 
             <!-- Notes Textarea -->
             <div class="form-group full-width">
               <label class="form-label">
-                <i class="fas fa-sticky-note"></i> Ghi Chú
+                <i class="fas fa-sticky-note"></i> Ghi chú
               </label>
               <textarea [(ngModel)]="exportData.GhiChu" placeholder="Nhập ghi chú xuất kho (tùy chọn)"
                 class="form-input form-textarea" rows="4"></textarea>
             </div>
 
             <!-- Submit Button -->
-            <button (click)="onExport()" class="btn-submit btn-export">
-              <i class="fas fa-check"></i> Xuất Kho
+            <button (click)="onExport()" class="btn-primary">
+              <i class="fas fa-check"></i> Xuất kho
             </button>
           </div>
         </div>
@@ -388,10 +384,10 @@
       <div class="search-section">
         <div class="search-box">
           <i class="fas fa-search"></i>
-          <input [(ngModel)]="searchTerm" placeholder="Tìm sản phẩm theo tên hoặc mã..." class="search-input"
+          <input [(ngModel)]="searchTerm" aria-label="Tìm sản phẩm theo tên hoặc mã" placeholder="Tìm sản phẩm theo tên hoặc mã..." class="search-input"
             (keyup.enter)="performSearch()" />
           <button (click)="performSearch()" class="btn btn-primary">
-            <i class="fas fa-search"></i> Tìm Kiếm
+            <i class="fas fa-search"></i> Tìm kiếm
           </button>
         </div>
       </div>
@@ -399,17 +395,17 @@
       <!-- Search Results -->
       <div *ngIf="searchResults && searchResults.length > 0" class="search-results">
         <div class="results-header">
-          <h3>Kết Quả Tìm Kiếm ({{ searchResults.length }} kết quả)</h3>
+          <h3>Kết quả tìm kiếm ({{ searchResults.length }} kết quả)</h3>
         </div>
         <div class="table-responsive">
           <table class="results-table">
             <thead>
               <tr>
-                <th>Sản Phẩm</th>
-                <th>Chi Nhánh</th>
-                <th class="text-right">Số Lượng</th>
+                <th>Sản phẩm</th>
+                <th>Chi nhánh</th>
+                <th class="text-right">Số lượng</th>
                 <th class="text-right">Giá</th>
-                <th>Trạng Thái</th>
+                <th>Trạng thái</th>
               </tr>
             </thead>
             <tbody>

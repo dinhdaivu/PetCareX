@@ -1,7 +1,7 @@
 <div class="container">
   <div class="header">
     <div class="header-top">
-      <h1>{{ isEditMode ? 'Chỉnh Sửa Khách Hàng' : (customerId ? 'Thông Tin Khách Hàng' : 'Thêm Khách Hàng Mới') }}</h1>
+      <h1>{{ isEditMode ? 'Chỉnh sửa khách hàng' : (customerId ? 'Thông tin khách hàng' : 'Thêm khách hàng mới') }}</h1>
       <span class="mode-badge" *ngIf="customerId && !isEditMode">Xem chi tiết</span>
     </div>
   </div>
@@ -36,7 +36,7 @@
 
   <form [formGroup]="customerForm" (ngSubmit)="onSubmit()" class="customer-form" *ngIf="!loading || !customerId">
     <div class="form-group">
-      <label for="HoTen" class="required">Họ Tên</label>
+      <label for="HoTen" class="required">Họ tên</label>
       <input type="text" id="HoTen" formControlName="HoTen" [class.invalid]="isFieldInvalid('HoTen')"
         [readonly]="isViewMode" placeholder="Nhập họ tên khách hàng" />
       <span class="error-message" *ngIf="isFieldInvalid('HoTen')">
@@ -45,7 +45,7 @@
     </div>
 
     <div class="form-group">
-      <label for="SoDienThoai" class="required">Số Điện Thoại</label>
+      <label for="SoDienThoai" class="required">Số điện thoại</label>
       <input type="text" id="SoDienThoai" formControlName="SoDienThoai" [class.invalid]="isFieldInvalid('SoDienThoai')"
         [readonly]="isViewMode" placeholder="Nhập số điện thoại (VD: 0912345678)" />
       <span class="error-message" *ngIf="isFieldInvalid('SoDienThoai')">
@@ -63,7 +63,7 @@
     </div>
 
     <div class="form-group">
-      <label for="DiaChi">Địa Chỉ</label>
+      <label for="DiaChi">Địa chỉ</label>
       <textarea id="DiaChi" formControlName="DiaChi" rows="3" [class.invalid]="isFieldInvalid('DiaChi')"
         [readonly]="isViewMode" placeholder="Nhập địa chỉ (không bắt buộc)"></textarea>
       <span class="error-message" *ngIf="isFieldInvalid('DiaChi')">
@@ -75,7 +75,7 @@
     <div class="member-info-section" *ngIf="isViewMode && customerData">
       <div class="member-info-row">
         <div class="member-info-item">
-          <label>Hạng Thành Viên</label>
+          <label>Hạng thành viên</label>
           <div class="tier-display">
             <span class="tier-badge" [ngClass]="getTierClass(customerData.TenHang)">
               <i class="fas" [ngClass]="getTierIcon(customerData.TenHang)"></i>
@@ -84,7 +84,7 @@
           </div>
         </div>
         <div class="member-info-item">
-          <label>Tổng Chi Tiêu</label>
+          <label>Tổng chi tiêu</label>
           <div class="spending-display">
             {{ (customerData.TongChiTieu || 0) | number:'1.0-0' }} đ
           </div>
@@ -94,15 +94,15 @@
 
     <div class="form-actions">
       <button type="button" class="btn btn-secondary" (click)="onCancel()" [disabled]="loading">
-        {{ customerId && !isEditMode ? 'Quay Lại' : 'Hủy' }}
+        {{ customerId && !isEditMode ? 'Quay lại' : 'Hủy' }}
       </button>
       <button type="button" class="btn btn-primary" *ngIf="customerId && !isEditMode" (click)="editCustomer()"
         [disabled]="loading">
         <i class="fas fa-edit"></i>
-        <span>Chỉnh Sửa</span>
+        <span>Chỉnh sửa</span>
       </button>
       <button type="submit" class="btn btn-primary" [disabled]="loading" *ngIf="isEditMode || !customerId">
-        {{ loading ? 'Đang xử lý...' : (isEditMode ? 'Cập Nhật' : 'Thêm Mới') }}
+        {{ loading ? 'Đang xử lý...' : (isEditMode ? 'Cập nhật' : 'Thêm mới') }}
       </button>
     </div>
   </form>

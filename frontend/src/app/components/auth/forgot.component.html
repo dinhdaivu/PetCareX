@@ -1,10 +1,11 @@
 <div class="auth-bg">
   <div class="auth-card">
-    <h2>Quên mật khẩu</h2>
+    <h1>Quên mật khẩu</h1>
+    <p class="intro">Nhập email đã đăng ký để nhận liên kết đặt lại mật khẩu.</p>
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <label>
         Email
-        <input type="email" formControlName="email" placeholder="you@example.com" />
+        <input type="email" autocomplete="email" formControlName="email" placeholder="ban@example.com" />
       </label>
 
       <div class="actions">
@@ -15,8 +16,8 @@
         <a routerLink="/auth/login" class="btn ghost">Quay lại</a>
       </div>
 
-      <div class="message" *ngIf="message">{{ message }}</div>
-      <div class="error" *ngIf="error">{{ error }}</div>
+      <div role="status" class="message" *ngIf="message">{{ message }}</div>
+      <div role="alert" class="error" *ngIf="error">{{ error }}</div>
     </form>
   </div>
 </div>

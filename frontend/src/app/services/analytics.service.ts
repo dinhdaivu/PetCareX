@@ -31,6 +31,8 @@ export interface RevenueReportResponse {
     maChiNhanh: string;
     tenChiNhanh: string;
     revenue: number;
+    transactionCount: number;
+    monthly?: { period: string; revenue: number }[];
   }[];
   comparison?: {
     previousPeriod: number;

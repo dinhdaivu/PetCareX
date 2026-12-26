@@ -16,7 +16,11 @@ export class ProfileComponent implements OnInit {
 
   constructor(private auth: AuthService) {}
 
-  ngOnInit(): void {
+  ngOnInit(): void { this.reload(); }
+
+  reload(): void {
+    this.loading = true;
+    this.error = null;
     this.auth.profile().subscribe({ next: (p) => { this.profile = p; this.loading = false; }, error: (e) => { this.error = 'Không thể tải hồ sơ'; this.loading = false; } });
   }
 }

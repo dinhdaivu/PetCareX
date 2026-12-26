@@ -1,3 +1,5 @@
+import { calendarDate } from '../../utils/calendar-date';
+import { Subscription } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -49,8 +51,8 @@ export class AnalyticsDashboardComponent implements OnInit {
   initializeDates(): void {
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    this.startDate = monthStart.toISOString().split('T')[0];
-    this.endDate = now.toISOString().split('T')[0];
+    this.startDate = calendarDate(monthStart);
+    this.endDate = calendarDate(now);
   }
 
   loadAllData(): void {
@@ -61,8 +63,7 @@ export class AnalyticsDashboardComponent implements OnInit {
     this.analyticsService.getDashboardSummary().subscribe({
       next: (data) => {
         this.dashboard = data;
-        this.revenueChartLabels = data.revenueChart.labels;
-        this.revenueChartData = data.revenueChart.data;
+
         this.loading = false;
       },
       error: (err) => {
@@ -109,17 +110,25 @@ export class AnalyticsDashboardComponent implements OnInit {
     });
   }
 
+  private revenueRequest?: Subscription;
+
+  ngOnDestroy(): void { this.revenueRequest?.unsubscribe(); }
+
   loadRevenueReport(): void {
-    this.analyticsService.getRevenueReport({
+    this.revenueRequest?.unsubscribe();
+    this.revenueRequest = this.analyticsService.getRevenueReport({
       startDate: this.startDate,
       endDate: this.endDate,
       timeFrame: this.selectedTimeFrame
     }).subscribe({
       next: (data) => {
         this.revenueReport = data;
+        this.revenueChartLabels = data.revenueByPeriod.map(row => row.period);
+        this.revenueChartData = data.revenueByPeriod.map(row => row.revenue);
       },
       error: (err) => {
-        console.error('Revenue report error:', err);
+        this.revenueReport = null;
+        this.error = 'Không thể tải doanh thu. Vui lòng thử lại.';
       }
     });
   }
@@ -133,22 +142,22 @@ export class AnalyticsDashboardComponent implements OnInit {
     switch (this.selectedPeriod) {
       case 'week':
         const weekAgo = new Date(now);
-        weekAgo.setDate(weekAgo.getDate() - 7);
-        this.startDate = weekAgo.toISOString().split('T')[0];
+        weekAgo.setDate(weekAgo.getDate() - 6);
+        this.startDate = calendarDate(weekAgo);
         this.selectedTimeFrame = RevenueTimeFrame.DAILY;
         break;
       case 'month':
         const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-        this.startDate = monthStart.toISOString().split('T')[0];
+        this.startDate = calendarDate(monthStart);
         this.selectedTimeFrame = RevenueTimeFrame.DAILY;
         break;
       case 'year':
         const yearStart = new Date(now.getFullYear(), 0, 1);
-        this.startDate = yearStart.toISOString().split('T')[0];
+        this.startDate = calendarDate(yearStart);
         this.selectedTimeFrame = RevenueTimeFrame.MONTHLY;
         break;
     }
-    this.endDate = now.toISOString().split('T')[0];
+    this.endDate = calendarDate(now);
     this.loadRevenueReport();
   }
 

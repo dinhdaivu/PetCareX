@@ -126,11 +126,28 @@ export class EmployeeSalaryComponent implements OnInit {
     });
   }
 
+  hasSalaries = false;
+  assumedSalary: number | null = null;
+
+  private projectionBase(type: string): EmployeeStats | undefined {
+    const stats = this.statistics?.byType.find(row => row.loaiNhanVien === type);
+    if (!stats || this.hasSalaries) return stats;
+    if (!this.assumedSalary || this.assumedSalary <= 0) return undefined;
+    return { ...stats, averageSalary: this.assumedSalary, totalSalaryBudget: this.assumedSalary * stats.count };
+  }
+
+  setAssumedSalary(amount: number | null): void {
+    this.assumedSalary = amount;
+    this.onUpdateFormChange();
+    this.onBulkFormChange();
+  }
+
   loadSalaryData(): void {
     this.loadingStats = true;
     this.branchService.getAllEmployees(1, 1000).subscribe({
       next: (response: any) => {
         const employees = response.data || [];
+        this.hasSalaries = employees.every((e: any) => (e.LuongCoBan ?? e.luongBac) != null);
         
         if (employees.length === 0) {
           // No employees, show empty statistics
@@ -153,8 +170,8 @@ export class EmployeeSalaryComponent implements OnInit {
         let lowestSalary = Infinity;
 
         employees.forEach((emp: any) => {
-          const type = emp.loaiNhanVien || 'Unknown';
-          const salary = emp.luongBac || 0;
+          const type = emp.LoaiNhanVien || emp.loaiNhanVien || 'Chưa phân loại';
+          const salary = Number(emp.LuongCoBan ?? emp.luongBac ?? 0);
 
           if (!employeesByType[type]) {
             employeesByType[type] = [];
@@ -167,7 +184,7 @@ export class EmployeeSalaryComponent implements OnInit {
 
         // Build statistics by type
         const byType = Object.entries(employeesByType).map(([type, emps]) => {
-          const typeSalaries = (emps as any[]).map(e => e.luongBac || 0);
+          const typeSalaries = (emps as any[]).map(e => Number(e.LuongCoBan ?? e.luongBac ?? 0));
           const totalTypeSalary = typeSalaries.reduce((a, b) => a + b, 0);
           return {
             loaiNhanVien: type,
@@ -177,6 +194,7 @@ export class EmployeeSalaryComponent implements OnInit {
           };
         });
 
+        this.employeeTypes = byType.map(row => row.loaiNhanVien);
         this.statistics = {
           totalEmployees: employees.length,
           totalSalaryBudget: totalSalary,
@@ -252,22 +270,25 @@ export class EmployeeSalaryComponent implements OnInit {
 
     const selectedType = this.updateForm.get('selectedType')?.value;
     const newSalary = this.updateForm.get('newSalary')?.value;
-    const typeStats = this.statistics?.byType.find((s) => s.loaiNhanVien === selectedType);
+    const typeStats = this.projectionBase(selectedType);
 
-    if (typeStats) {
-      const oldSalary = typeStats.averageSalary;
-      const percentageChange = ((newSalary - oldSalary) / oldSalary) * 100;
-
-      this.previewUpdateData = {
-        loaiNhanVien: selectedType,
-        oldSalary,
-        newSalary,
-        percentageChange,
-        affectedEmployees: typeStats.count,
-        totalBudgetIncrease: (newSalary - oldSalary) * typeStats.count,
-      };
-      this.showUpdatePreview = true;
+    if (!typeStats || !typeStats.averageSalary) {
+      this.error = 'Chưa có lương cơ sở cho loại nhân viên này.';
+      return;
     }
+    this.error = null;
+    const oldSalary = typeStats.averageSalary;
+    const percentageChange = ((newSalary - oldSalary) / oldSalary) * 100;
+
+    this.previewUpdateData = {
+      loaiNhanVien: selectedType,
+      oldSalary,
+      newSalary,
+      percentageChange,
+      affectedEmployees: typeStats.count,
+      totalBudgetIncrease: (newSalary - oldSalary) * typeStats.count,
+    };
+    this.showUpdatePreview = true;
   }
 
   submitSalaryUpdate(): void {
@@ -279,7 +300,7 @@ export class EmployeeSalaryComponent implements OnInit {
     this.submitting = true;
     const formValue = this.updateForm.value;
 
-    // Mock API call
+    // Save a local projection
     setTimeout(() => {
       const salaryChange: SalaryChange = {
         loaiNhanVien: formValue.selectedType,
@@ -293,7 +314,7 @@ export class EmployeeSalaryComponent implements OnInit {
 
       this.salaryHistory.unshift(salaryChange);
       this.saveSalaryHistoryToStorage();
-      this.successMessage = `Cập nhật lương thành công cho ${formValue.selectedType} (${this.previewUpdateData.affectedEmployees} nhân viên)`;
+      this.successMessage = `Đã lưu dự toán cho ${formValue.selectedType} (${this.previewUpdateData.affectedEmployees} nhân viên)`;
 
       this.updateForm.reset();
       this.showUpdatePreview = false;
@@ -324,8 +345,8 @@ export class EmployeeSalaryComponent implements OnInit {
 
     const preview = affectedTypes
       .map((type) => {
-        const typeStats = this.statistics?.byType.find((s) => s.loaiNhanVien === type);
-        if (typeStats && typeStats.averageSalary >= minSalary && typeStats.averageSalary <= maxSalary) {
+        const typeStats = this.projectionBase(type);
+        if (typeStats && typeStats.averageSalary > 0 && typeStats.averageSalary >= minSalary && typeStats.averageSalary <= maxSalary) {
           const oldSalary = typeStats.averageSalary;
           const newSalary = oldSalary * (1 + percentageIncrease / 100);
           const increase = newSalary - oldSalary;
@@ -347,6 +368,11 @@ export class EmployeeSalaryComponent implements OnInit {
       })
       .filter((p) => p !== null);
 
+    if (!affectedEmployees) {
+      this.error = 'Không có nhân viên phù hợp với bộ lọc.';
+      return;
+    }
+    this.error = null;
     this.previewBulkData = {
       changes: preview,
       totalBudgetIncrease,
@@ -360,17 +386,17 @@ export class EmployeeSalaryComponent implements OnInit {
 
   submitBulkUpdate(): void {
     if (!this.bulkForm.valid || !this.previewBulkData) {
-      this.error = 'Vui lòng xem trước trước khi cập nhật';
+      this.error = 'Vui lòng xem trước khi lưu';
       return;
     }
 
-    if (!confirm(`Bạn có chắc muốn cập nhật lương cho ${this.previewBulkData.affectedEmployees} nhân viên?`)) {
+    if (!confirm(`Lưu dự toán trên trình duyệt này cho ${this.previewBulkData.affectedEmployees} nhân viên?`)) {
       return;
     }
 
     this.submitting = true;
 
-    // Mock API call
+    // Save a local projection
     setTimeout(() => {
       this.previewBulkData.changes.forEach((change: any) => {
         const salaryChange: SalaryChange = {
@@ -387,7 +413,7 @@ export class EmployeeSalaryComponent implements OnInit {
       });
 
       this.saveSalaryHistoryToStorage();
-      this.successMessage = `Cập nhật lương thành công cho ${this.previewBulkData.affectedEmployees} nhân viên`;
+      this.successMessage = `Đã lưu dự toán cho ${this.previewBulkData.affectedEmployees} nhân viên`;
 
       this.bulkForm.reset();
       this.showBulkPreview = false;

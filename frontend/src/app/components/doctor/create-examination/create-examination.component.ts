@@ -1,3 +1,4 @@
+import { NotificationService } from '../../../services/notification.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -38,6 +39,7 @@ export class CreateExaminationComponent implements OnInit {
   isSearchingPets = false;
 
   constructor(
+    private notificationService: NotificationService,
     private doctorService: DoctorService,
     private petService: PetService,
     private router: Router,
@@ -157,7 +159,7 @@ export class CreateExaminationComponent implements OnInit {
 
   submitForm(): void {
     if (!this.examinationForm.maThuCung || !this.selectedPet) {
-      alert('Vui lòng chọn thú cưng từ hệ thống');
+      this.notificationService.error('Vui lòng chọn thú cưng từ hệ thống');
       return;
     }
 
@@ -170,7 +172,7 @@ export class CreateExaminationComponent implements OnInit {
       },
       error: (error: any) => {
         console.error('Error creating examination:', error);
-        alert('Lỗi: ' + (error.error?.message || 'Không thể tạo bệnh án'));
+        this.notificationService.error('Lỗi: ' + (error.error?.message || 'Không thể tạo bệnh án'));
         this.isSubmitting = false;
       },
     });

@@ -41,4 +41,23 @@ describe('PetCareX navigation', () => {
     expect(page.querySelector('a[href="/admin/staff"]')).toBeTruthy();
     expect(page.querySelector('a[href="/auth/login"]')).toBeNull();
   });
+
+  it('offers unaccented Vietnamese search within the signed-in role', () => {
+    const auth = TestBed.inject(AuthService);
+    spyOn(auth, 'isAuthenticated').and.returnValue(true);
+    const staff = spyOn(auth, 'isStaff').and.returnValue(true);
+    const fixture = TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    page.querySelector<HTMLButtonElement>('.find')!.click();
+    const input = page.querySelector<HTMLInputElement>('.query input')!;
+    input.value = 'hoa don';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(page.querySelector('.matches a')?.getAttribute('href')).toBe('/admin/invoices');
+    staff.and.returnValue(false);
+    fixture.detectChanges();
+    expect(page.querySelector('.matches a')).toBeNull();
+    expect(page.querySelector('.matches')?.textContent).toContain('Không tìm thấy');
+  });
 });
