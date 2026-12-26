@@ -1,3 +1,4 @@
+import { calendarDate } from '../../../utils/calendar-date';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,7 +22,7 @@ export class CustomerDoctorsComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadDoctors();
-        this.selectedDate = new Date().toISOString().split('T')[0];
+        this.selectedDate = calendarDate(new Date());
     }
 
     loadDoctors(): void {
@@ -62,7 +63,7 @@ export class CustomerDoctorsComponent implements OnInit {
     }
 
     formatDate(date: Date | string): string {
-        return new Date(date).toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
+        return new Date(calendarDate(date) + 'T00:00:00').toLocaleDateString('vi-VN', { weekday: 'long', day: 'numeric', month: 'long' });
     }
 
     closeSchedule(): void {

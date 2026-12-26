@@ -1,4 +1,5 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { calendarDate } from '../../common/calendar-date';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, MoreThanOrEqual, LessThanOrEqual, Between } from 'typeorm';
 import { LichHen } from '../../entities/lich-hen.entity';
@@ -104,13 +105,13 @@ export class AppointmentService {
         }
 
         if (filters.month) {
-            // Get all appointments for a specific month (YYYY-MM format)
-            const [year, month] = filters.month.split('-');
-            const startDate = new Date(parseInt(year), parseInt(month) - 1, 1);
-            const endDate = new Date(parseInt(year), parseInt(month), 0);
+            if (!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(filters.month)) {
+                throw new BadRequestException('Expected month in YYYY-MM format');
+            }
+            const [year, month] = filters.month.split('-').map(Number);
             queryBuilder.andWhere('a.NgayHen BETWEEN :start AND :end', {
-                start: startDate.toISOString().split('T')[0],
-                end: endDate.toISOString().split('T')[0],
+                start: filters.month + '-01',
+                end: calendarDate(new Date(year, month, 0)),
             });
         }
 
@@ -133,7 +134,7 @@ export class AppointmentService {
      * Get today's appointments
      */
     async getTodayAppointments() {
-        const today = new Date().toISOString().split('T')[0];
+        const today = calendarDate(new Date());
         return this.getAppointments({ date: today });
     }
 
@@ -142,8 +143,8 @@ export class AppointmentService {
      */
     async getUpcomingAppointments() {
         const now = new Date();
-        const today = now.toISOString().split('T')[0];
-        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+        const today = calendarDate(now);
+        const tomorrow = calendarDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
         const currentTime = now.toTimeString().slice(0, 5);
 
         const queryBuilder = this.appointmentRepository
