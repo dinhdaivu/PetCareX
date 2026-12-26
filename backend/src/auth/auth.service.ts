@@ -1,10 +1,11 @@
-import { Injectable, UnauthorizedException, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, UnauthorizedException, ConflictException, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
+import { MailService } from '../mail/mail.service';
 import { User } from '../entities/user.entity';
 import { KhachHang } from '../entities/khach-hang.entity';
 import { UserRole, UserStatus } from '../common/enums/user-role.enum';
@@ -21,6 +22,8 @@ interface JwtPayload {
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
   constructor(
     @InjectRepository(User)
     private userRepository: Repository<User>,
@@ -28,6 +31,7 @@ export class AuthService {
     private khachHangRepository: Repository<KhachHang>,
     private jwtService: JwtService,
     private configService: ConfigService,
+    private mailService: MailService,
   ) { }
 
   async register(registerDto: RegisterDto) {
@@ -50,7 +54,7 @@ export class AuthService {
     const user = this.userRepository.create({
       ...registerDto,
       password: hashedPassword,
-      role: registerDto.role || UserRole.CUSTOMER,
+      role: UserRole.CUSTOMER,
       status: UserStatus.ACTIVE,
     });
 
@@ -167,13 +171,15 @@ export class AuthService {
   }
 
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
+    // Same answer whether or not the email exists
+    const response = { message: 'Nếu email tồn tại, link đặt lại mật khẩu đã được gửi' };
+
     const user = await this.userRepository.findOne({
       where: { email: forgotPasswordDto.email },
     });
 
     if (!user) {
-      // Don't reveal if email exists
-      return { message: 'Nếu email tồn tại, link đặt lại mật khẩu đã được gửi' };
+      return response;
     }
 
     // Generate reset token
@@ -184,13 +190,12 @@ export class AuthService {
     user.reset_token_expires = new Date(Date.now() + 3600000); // 1 hour
     await this.userRepository.save(user);
 
-    // TODO: Send email with reset token
-    // In production, send email here
-    // For now, return token (ONLY FOR DEVELOPMENT)
-    return {
-      message: 'Link đặt lại mật khẩu đã được gửi đến email',
-      resetToken: resetToken, // Remove this in production
-    };
+    // Not awaited, so a slow or failing mail server doesn't reveal that the email exists
+    this.mailService
+      .sendPasswordReset(user.email, resetToken)
+      .catch((error) => this.logger.error('Could not send password reset email', error));
+
+    return response;
   }
 
   async resetPassword(resetPasswordDto: ResetPasswordDto) {
@@ -316,7 +321,7 @@ export class AuthService {
   }
 
   private sanitizeUser(user: User) {
-    const { password, refresh_token, reset_token, ...result } = user;
+    const { password, refresh_token, reset_token, reset_token_expires, ...result } = user;
     return result;
   }
 }

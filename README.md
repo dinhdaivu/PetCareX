@@ -63,7 +63,7 @@ If you want, I can capture and add a set of screenshots from the running app (if
 ## Getting Started
 
 Prerequisites
-- Node 18+ and npm or yarn
+- Node 20+ and npm or yarn
 - Microsoft SQL Server (local or Azure)
 
 Clone & run
@@ -78,7 +78,7 @@ Backend (development)
 ```bash
 cd backend
 npm install
-# create or copy .env (see .env.example if present)
+cp .env.example .env   # then fill in the database, JWT and (optional) SMTP values
 npm run start:dev
 ```
 
